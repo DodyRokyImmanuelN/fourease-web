@@ -23,3 +23,5 @@ jobs:
       - run: npm test
       - run: cp .env.example .env.local
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
