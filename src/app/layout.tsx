@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import {
-  Geist,
-  Geist_Mono,
   Bricolage_Grotesque,
   Plus_Jakarta_Sans,
 } from "next/font/google";
