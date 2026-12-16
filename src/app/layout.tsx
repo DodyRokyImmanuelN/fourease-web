@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import {
-  Bricolage_Grotesque,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
