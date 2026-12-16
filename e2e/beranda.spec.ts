@@ -31,3 +31,12 @@ test("section layanan menampilkan tiga layanan", async ({ page }) => {
     layanan.getByRole("link", { name: /Sistem Internal/ }),
   ).toHaveAttribute("href", "/layanan/sistem-internal");
 });
+
+test("section portofolio menampilkan dua proyek", async ({ page }) => {
+  await page.goto("/");
+  const portofolio = page.locator("#portofolio");
+  await expect(portofolio.getByRole("article")).toHaveCount(2);
+  await expect(
+    portofolio.getByRole("heading", { name: "Sistem Kasir Apotek" }),
+  ).toBeVisible();
+});
