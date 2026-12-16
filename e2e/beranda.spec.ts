@@ -19,3 +19,15 @@ test("hero menampilkan judul dan tombol konsultasi", async ({ page }) => {
     page.getByRole("link", { name: "Konsultasi Sekarang" }),
   ).toHaveAttribute("href", "#kontak");
 });
+
+test("section layanan menampilkan tiga layanan", async ({ page }) => {
+  await page.goto("/");
+  const layanan = page.locator("#layanan");
+  await expect(
+    layanan.getByRole("heading", { level: 2, name: "Layanan Kami" }),
+  ).toBeVisible();
+  await expect(layanan.getByRole("heading", { level: 3 })).toHaveCount(3);
+  await expect(
+    layanan.getByRole("link", { name: /Sistem Internal/ }),
+  ).toHaveAttribute("href", "/layanan/sistem-internal");
+});
