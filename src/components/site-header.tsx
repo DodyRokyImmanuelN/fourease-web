@@ -20,22 +20,22 @@ export function SiteHeader() {
           <ul className="flex gap-8 text-[15px] font-medium">
             {links.map((link) => (
               <li key={link.href}>
-                <link
+                <Link
                   href={link.href}
                   className="hover:decoration-brand underline decoration-transparent decoration-2 underline-offset-[7px] transition-colors"
                 >
                   {link.label}
-                </link>
+                </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <link
+        <Link
           href="/#kontak"
           className="bg-brand hover:bg-brand-dark rounded-lg px-5 py-3 font-semibold text-white transition-colors"
         >
           Hubungi Kami
-        </link>
+        </Link>
       </div>
     </header>
   );
