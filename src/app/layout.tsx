@@ -6,6 +6,7 @@ import {
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import { WhatsAppButton } from "@/components/whatsapp-button";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${bricolage.variable} ${jakarta.variable} h-full antialiased`}
     >
       <body className="text-ink bg-white font-sans antialiased">
+        <SiteHeader />
         {children}
         <WhatsAppButton />
       </body>
