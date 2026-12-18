@@ -14,7 +14,7 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat WhatsApp dengan Fourease"
-      className="fixed right-4 bottom-4 z-50 rounded-full bg-green-600 px-5 py-3 font-semibold text-white shadow-lg hover:bg-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+      className="bg-brand hover:bg-brand-dark focus-visible:outline-brand-dark fixed right-4 bottom-4 z-50 rounded-full px-5 py-3 font-semibold text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       Chat WhatsApp
     </a>

@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       className={`${bricolage.variable} ${jakarta.variable} h-full antialiased`}
     >
-      <body className="text-ink bg-white font-sans antialiased">
+      <body className="text-ink bg-white font-sans">
         <SiteHeader />
         {children}
         <WhatsAppButton />
