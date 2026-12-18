@@ -95,4 +95,47 @@
   details[open]::details-content {
     block-size: auto;
   }
+
+  .reveal-wipe[data-reveal="armed"] > * {
+    clip-path: inset(0 100% 0 0);
+  }
+  .reveal-wipe[data-reveal="in"] > * {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 1s var(--ease-in-out-strong);
+  }
+
+  .reveal-draw path {
+    stroke-dasharray: 1;
+  }
+  .reveal-draw[data-reveal="armed"] path {
+    stroke-dashoffset: 1;
+  }
+  .reveal-draw[data-reveal="in"] path {
+    transition: stroke-dashoffset 1.8s var(--ease-in-out-strong);
+  }
+  .reveal-draw path:nth-child(2) {
+    transition-delay: 0.22s;
+  }
+  .reveal-draw path:nth-child(3) {
+    transition-delay: 0.44s;
+  }
+  .reveal-draw path:nth-child(4) {
+    transition-delay: 0.66s;
+  }
+
+  .reveal-timeline[data-reveal="armed"] .timeline-fill {
+    transform: scaleX(0);
+  }
+  .reveal-timeline[data-reveal="in"] .timeline-fill {
+    transition: transform 0.55s var(--ease-in-out-strong);
+  }
+  .reveal-timeline[data-reveal="armed"] .timeline-dot {
+    background-color: #ffffff;
+    border-color: #bfd7c8;
+  }
+  .reveal-timeline[data-reveal="in"] .timeline-dot {
+    transition:
+      background-color 0.3s,
+      border-color 0.3s;
+  }
 }

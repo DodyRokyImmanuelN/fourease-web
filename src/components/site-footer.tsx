@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { Reveal } from "@/components/reveal";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { getSiteConfig } from "@/server/site-config";
 
@@ -97,7 +98,9 @@ export async function SiteFooter() {
         </div>
 
         <div aria-hidden="true" className="mt-16">
-          <Logo tone="subtle" decorative className="h-auto w-[78%]" />
+          <Reveal className="reveal-wipe">
+            <Logo tone="subtle" decorative className="h-auto w-[78%]" />
+          </Reveal>
         </div>
 
         <p className="border-t border-white/10 py-6 text-sm">

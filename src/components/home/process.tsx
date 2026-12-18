@@ -1,3 +1,5 @@
+import { Reveal } from "@/components/reveal";
+
 const steps = [
   {
     title: "Konsultasi",
@@ -49,27 +51,35 @@ export function Process() {
           </p>
         </div>
 
-        <ol className="mt-14 grid gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {steps.map((step) => (
-            <li
-              key={step.title}
-              className="border-brand relative border-t-2 pt-6 pr-8"
-            >
-              <span
-                aria-hidden="true"
-                className="bg-brand ring-sage absolute -top-2 left-0 size-3.5 rounded-full ring-4"
-              />
-              <h3 className="text-[21px] leading-[1.3] font-bold tracking-[-0.015em]">
-                {step.title}
-              </h3>
-              <p className="text-muted mt-1.5">{step.description}</p>
-              <p className="mt-3 text-sm">
-                <span className="text-muted">Yang Anda terima:</span>{" "}
-                <strong className="font-semibold">{step.output}</strong>
-              </p>
-            </li>
-          ))}
-        </ol>
+        <Reveal className="reveal-timeline mt-14">
+          <ol className="grid gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {steps.map((step, index) => (
+              <li
+                key={step.title}
+                className="relative border-t-2 border-[#bfd7c8] pt-6 pr-8"
+              >
+                <span
+                  aria-hidden="true"
+                  className="timeline-fill bg-brand absolute inset-x-0 -top-0.5 h-0.5 origin-left"
+                  style={{ transitionDelay: `${index * 0.3}s` }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="timeline-dot border-brand bg-brand ring-sage absolute -top-2 left-0 size-3.5 rounded-full border-2 ring-4"
+                  style={{ transitionDelay: `${index * 0.3}s` }}
+                />
+                <h3 className="text-[21px] leading-[1.3] font-bold tracking-[-0.015em]">
+                  {step.title}
+                </h3>
+                <p className="text-muted mt-1.5">{step.description}</p>
+                <p className="mt-3 text-sm">
+                  <span className="text-muted">Yang Anda terima:</span>{" "}
+                  <strong className="font-semibold">{step.output}</strong>
+                </p>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
       </div>
     </section>
   );
