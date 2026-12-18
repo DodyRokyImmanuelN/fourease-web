@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { MobileMenu } from "@/components/mobile-menu";
 
 const links = [
   { href: "/#layanan", label: "Layanan" },
@@ -32,10 +33,11 @@ export function SiteHeader() {
         </nav>
         <Link
           href="/#kontak"
-          className="bg-brand hover:bg-brand-dark rounded-lg px-5 py-3 font-semibold text-white transition-colors"
+          className="bg-brand hover:bg-brand-dark hidden rounded-lg px-5 py-3 font-semibold text-white transition-colors md:block"
         >
           Hubungi Kami
         </Link>
+        <MobileMenu links={links} />
       </div>
     </header>
   );
