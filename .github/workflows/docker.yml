@@ -1,0 +1,50 @@
+name: Docker image
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Login ke GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/dodyrokyimmanueln/fourease-web
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha
+
+      - name: Build (PR) atau build dan push (main)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            SITE_URL=${{ vars.SITE_URL || 'http://localhost:3000' }}
+            CONTACT_WHATSAPP_NUMBER=${{ vars.CONTACT_WHATSAPP_NUMBER || '6281234567890' }}
+            CONTACT_EMAIL=${{ vars.CONTACT_EMAIL || 'halo@example.com' }}
+            NOTIFY_EMAILS=${{ vars.NOTIFY_EMAILS || 'tim@example.com' }}

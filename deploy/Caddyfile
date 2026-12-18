@@ -1,0 +1,10 @@
+# Caddy mengurus HTTPS otomatis (sertifikat Let's Encrypt) dan meneruskan pengunjung ke website.
+
+fourease.my.id {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+www.fourease.my.id {
+	redir https://fourease.my.id{uri} permanent
+}
