@@ -40,3 +40,12 @@ test("section portofolio menampilkan dua proyek", async ({ page }) => {
     portofolio.getByRole("heading", { name: "Sistem Kasir Apotek" }),
   ).toBeVisible();
 });
+
+test("section tentang menampilkan empat alasan", async ({ page }) => {
+  await page.goto("/");
+  const tentang = page.locator("#tentang");
+  await expect(tentang.getByRole("heading", { level: 2 })).toContainText(
+    "Tim kecil",
+  );
+  await expect(tentang.getByRole("listitem")).toHaveCount(4);
+});
