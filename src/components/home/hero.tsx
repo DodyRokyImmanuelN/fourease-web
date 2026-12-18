@@ -38,13 +38,13 @@ export function Hero() {
           <svg
             aria-hidden="true"
             viewBox="0 0 28 28"
-            className="absolute -top-[90px] -right-[110px] h-[480px] w-[480px]"
+            className="anim-bloom absolute -top-[90px] -right-[110px] h-[480px] w-[480px]"
           >
             {ringPaths.map((d, i) => (
               <path key={d} d={d} fill={i === 0 ? "#cfe5d6" : "#e1eee5"} />
             ))}
           </svg>
-          <div className="border-line text-muted relative flex aspect-[16/10] items-center justify-center rounded-[14px] border bg-[#f3f6f4] text-sm shadow-[0_28px_64px_rgba(11,61,42,0.16)]">
+          <div className="border-line text-muted anim-rise relative flex aspect-[16/10] items-center justify-center rounded-[14px] border bg-[#f3f6f4] text-sm shadow-[0_28px_64px_rgba(11,61,42,0.16)]">
             Screenshot proyek unggulan
           </div>
         </div>

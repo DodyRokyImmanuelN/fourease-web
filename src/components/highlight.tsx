@@ -11,6 +11,8 @@ export function Highlight({ children }: { children: ReactNode }) {
         className="absolute -bottom-[0.1em] -left-[2%] -z-10 h-[0.34em] w-[104%]"
       >
         <path
+          className="anim-draw"
+          pathLength={1}
           d="M4 13 C 70 6, 150 5, 296 10"
           stroke="#f2c94c"
           strokeWidth="10"
