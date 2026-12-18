@@ -1,23 +1,31 @@
+import Image from "next/image";
 import { Reveal } from "@/components/reveal";
 
 const projects = [
   {
     title: "Sistem Kasir Apotek",
     description:
-      "Aplikasi kasir (POS) untuk mencatat transaksi penjualan di apotek.",
-    image: "Screenshot sistem kasir apotek",
+      "Aplikasi kasir dan stok apotek: pindai barcode, promo dan member, stok per batch dengan pengingat kedaluwarsa, shift kasir, sampai laporan laba.",
+    image: {
+      src: "/portofolio/kasir-apotek.webp",
+      alt: "Tampilan halaman kasir apotek dengan daftar obat, keranjang belanja, dan pembayaran QRIS",
+    },
     facts: [
       { label: "Industri", value: "Apotek" },
-      { label: "Jenis", value: "Aplikasi web" },
+      { label: "Jenis", value: "Aplikasi desktop" },
       { label: "Tahun", value: "2026" },
     ],
   },
   {
-    title: "ERP Skala Kecil",
+    title: "ERP Gudang Ekspor-Impor",
     description:
-      "Sistem internal untuk membantu operasional harian usaha klien.",
-    image: "Screenshot ERP skala kecil",
+      "Sistem internal untuk usaha ekspor-impor ambal dan perabotan rumah: stok di beberapa gudang, pembelian, produksi, penjualan, kasir, dan laporan keuangan.",
+    image: {
+      src: "/portofolio/erp-gudang.webp",
+      alt: "Tampilan dashboard gudang dengan daftar stok ambal dan perabotan, status produksi, pembelian, dan laporan keuangan",
+    },
     facts: [
+      { label: "Industri", value: "Ekspor-impor" },
       { label: "Jenis", value: "Sistem internal" },
       { label: "Layanan", value: "ERP" },
     ],
@@ -36,8 +44,9 @@ export function Portfolio() {
             Portofolio
           </h2>
           <p className="text-muted mt-3.5">
-            Beberapa proyek yang sudah kami kerjakan. Nama klien disamarkan dan
-            tampilan sudah disesuaikan dari sistem aslinya.
+            Beberapa proyek yang sudah kami kerjakan. Nama klien disamarkan,
+            tampilan didesain ulang dari sistem aslinya, dan semua data di
+            gambar adalah data contoh.
           </p>
         </div>
 
@@ -48,8 +57,15 @@ export function Portfolio() {
               className={`flex flex-col items-center gap-10 lg:gap-18 ${index % 2 === 1 ? "lg:flex-row-reverse" : "lg:flex-row"}`}
             >
               <Reveal className="reveal-wipe w-full lg:w-[58%]">
-                <div className="border-line text-muted flex aspect-[16/10] w-full items-center justify-center rounded-2xl border bg-[#f3f6f4] text-sm">
-                  {project.image}
+                <div className="border-line overflow-hidden rounded-2xl border shadow-[0_20px_48px_rgba(11,61,42,0.10)]">
+                  <Image
+                    src={project.image.src}
+                    alt={project.image.alt}
+                    width={1600}
+                    height={1000}
+                    sizes="(min-width: 1024px) 680px, 100vw"
+                    className="h-auto w-full"
+                  />
                 </div>
               </Reveal>
               <div className="w-full lg:flex-1">
