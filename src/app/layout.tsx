@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
-import { WhatsAppButton } from "@/components/whatsapp-button";
-import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { WhatsAppButton } from "@/components/whatsapp-button";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -19,9 +20,19 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Fourease",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Fourease | Jasa Pembuatan Website & Aplikasi di Pekanbaru",
+    template: "%s | Fourease",
+  },
   description:
-    "Jasa pembuatan website, aplikasi, dan sistem internal untuk UMKM.",
+    "Fourease adalah software house di Pekanbaru yang membuat website, aplikasi web dan mobile, serta sistem internal seperti kasir, stok, ERP, dan HRIS untuk UMKM dan usaha menengah.",
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: SITE_NAME,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
