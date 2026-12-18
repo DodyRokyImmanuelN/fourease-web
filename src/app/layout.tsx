@@ -40,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
+      data-scroll-behavior="smooth"
       className={`${bricolage.variable} ${jakarta.variable} h-full antialiased`}
     >
       <body className="text-ink bg-white font-sans">
