@@ -53,6 +53,30 @@
   }
 }
 
+.site-header {
+  transition: box-shadow 0.25s;
+}
+html[data-scrolled="true"] .site-header {
+  box-shadow: 0 8px 24px rgb(11 61 42 / 0.07);
+}
+
+.floating-whatsapp {
+  transition:
+    opacity 0.3s,
+    transform 0.3s,
+    visibility 0s;
+}
+html[data-hero-visible="true"] .floating-whatsapp {
+  opacity: 0;
+  transform: translateY(14px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.2s,
+    visibility 0s linear 0.2s;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

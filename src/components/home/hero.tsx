@@ -1,9 +1,11 @@
 import { Highlight } from "@/components/highlight";
+import { HeroWatcher } from "@/components/home/hero-watcher";
 import { ringPaths } from "@/lib/brand";
 
 export function Hero() {
   return (
     <section className="overflow-hidden px-6 pt-16 pb-24 md:px-8 md:pt-20">
+      <HeroWatcher />
       <div className="mx-auto grid max-w-[1200px] items-center gap-16 md:grid-cols-[1.15fr_1fr]">
         <div>
           <h1 className="isolate text-[clamp(38px,4vw,56px)] leading-[1.1] font-bold tracking-[-0.03em]">
@@ -44,7 +46,7 @@ export function Hero() {
               <path key={d} d={d} fill={i === 0 ? "#cfe5d6" : "#e1eee5"} />
             ))}
           </svg>
-          <div className="border-line text-muted anim-rise relative flex aspect-[16/10] items-center justify-center rounded-[14px] border bg-[#f3f6f4] text-sm shadow-[0_28px_64px_rgba(11,61,42,0.16)]">
+          <div className="anim-rise border-line text-muted relative flex aspect-[16/10] items-center justify-center rounded-[14px] border bg-[#f3f6f4] text-sm shadow-[0_28px_64px_rgba(11,61,42,0.16)]">
             Screenshot proyek unggulan
           </div>
         </div>
