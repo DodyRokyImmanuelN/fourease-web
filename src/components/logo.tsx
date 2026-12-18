@@ -1,6 +1,13 @@
 type LogoProps = {
   className?: string;
-  tone?: "dark" | "light";
+  tone?: "dark" | "light" | "subtle";
+  decorative?: boolean;
+};
+
+const colors = {
+  dark: { ink: "#1a1f1c", accent: "#0e7a4e" },
+  light: { ink: "#ffffff", accent: "#3fa672" },
+  subtle: { ink: "#12503a", accent: "#2a8a5f" },
 };
 
 const textStyle = {
@@ -10,17 +17,18 @@ const textStyle = {
   letterSpacing: -2,
 };
 
-export function Logo({ className, tone = "dark" }: LogoProps) {
-  const ink = tone === "dark" ? "#1a1f1c" : "#ffffff";
-  const accent = tone === "dark" ? "#0e7a4e" : "#3fa672";
+export function Logo({
+  className,
+  tone = "dark",
+  decorative = false,
+}: LogoProps) {
+  const { ink, accent } = colors[tone];
+  const a11y = decorative
+    ? { "aria-hidden": true }
+    : { role: "img", "aria-label": "Fourease" };
 
   return (
-    <svg
-      viewBox="12 6 266 66"
-      role="img"
-      aria-label="Fourease"
-      className={className}
-    >
+    <svg viewBox="12 6 266 66" className={className} {...a11y}>
       <text x="20" y="62" fill={ink} style={textStyle}>
         f
       </text>
