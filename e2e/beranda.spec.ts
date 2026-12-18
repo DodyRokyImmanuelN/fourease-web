@@ -69,3 +69,16 @@ test("FAQ bisa dibuka dan ditutup", async ({ page }) => {
   await kedua.locator("summary").click();
   await expect(kedua).toHaveAttribute("open", "");
 });
+
+test("section kontak menampilkan formulir lengkap", async ({ page }) => {
+  await page.goto("/");
+  const kontak = page.locator("#kontak");
+  await expect(kontak.getByLabel("Nama", { exact: true })).toBeVisible();
+  await expect(kontak.getByLabel("Ceritakan kebutuhan Anda")).toBeVisible();
+  await expect(
+    kontak.getByRole("button", { name: "Kirim Permintaan Konsultasi" }),
+  ).toBeVisible();
+  await expect(
+    kontak.getByRole("link", { name: /Chat WhatsApp/ }),
+  ).toHaveAttribute("href", /wa\.me/);
+});
