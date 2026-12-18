@@ -58,3 +58,14 @@ test("section proses kerja menampilkan enam tahap", async ({ page }) => {
     proses.getByRole("heading", { name: "Konsultasi" }),
   ).toBeVisible();
 });
+
+test("FAQ bisa dibuka dan ditutup", async ({ page }) => {
+  await page.goto("/");
+  const faq = page.locator("#faq");
+  await expect(faq.locator("details")).toHaveCount(6);
+
+  const kedua = faq.locator("details").nth(1);
+  await expect(kedua).not.toHaveAttribute("open");
+  await kedua.locator("summary").click();
+  await expect(kedua).toHaveAttribute("open", "");
+});

@@ -1,8 +1,9 @@
 import { About } from "@/components/home/about";
+import { Faq } from "@/components/home/faq";
 import { Hero } from "@/components/home/hero";
 import { Portfolio } from "@/components/home/portfolio";
-import { Services } from "@/components/home/services";
 import { Process } from "@/components/home/process";
+import { Services } from "@/components/home/services";
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
       <Portfolio />
       <About />
       <Process />
+      <Faq />
     </main>
   );
 }
