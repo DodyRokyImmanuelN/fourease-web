@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Highlight } from "@/components/highlight";
+import { JsonLd } from "@/components/json-ld";
 import { MarkO } from "@/components/mark-o";
 import { ringPaths } from "@/lib/brand";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+const PAGE_PATH = "/layanan/sistem-internal";
 
 export const metadata: Metadata = {
-  title: "Sistem Internal untuk Usaha | Fourease",
+  title: "Sistem Internal untuk Usaha",
   description:
     "Kasir, stok, pembelian, CRM, dan HRIS dalam satu sistem yang dibuat mengikuti alur kerja usaha Anda. Dikerjakan oleh Fourease, software house di Pekanbaru.",
+  alternates: { canonical: PAGE_PATH },
+  openGraph: { url: PAGE_PATH },
 };
 
 const problems = [
@@ -68,6 +74,48 @@ const h2Class =
 export default function SistemInternalPage() {
   return (
     <main>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Beranda",
+              item: `${SITE_URL}/`,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Layanan",
+              item: `${SITE_URL}/#layanan`,
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: "Sistem Internal",
+              item: `${SITE_URL}${PAGE_PATH}`,
+            },
+          ],
+        }}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Service",
+          name: "Pembuatan Sistem Internal",
+          serviceType:
+            "Pengembangan software sistem internal (POS, stok, ERP, CRM, HRIS)",
+          provider: {
+            "@type": "ProfessionalService",
+            name: SITE_NAME,
+            url: `${SITE_URL}/`,
+          },
+          areaServed: "Indonesia",
+          url: `${SITE_URL}${PAGE_PATH}`,
+        }}
+      />
       <section className="overflow-hidden px-6 pt-12 pb-24 md:px-8 md:pt-16">
         <div className="mx-auto max-w-[1200px]">
           <nav aria-label="Breadcrumb" className="text-muted mb-9 text-sm">
@@ -127,7 +175,7 @@ export default function SistemInternalPage() {
                   <path key={d} d={d} fill={i === 0 ? "#cfe5d6" : "#e1eee5"} />
                 ))}
               </svg>
-              <div className="border-line text-muted anim-rise relative flex aspect-[16/10] items-center justify-center rounded-[14px] border bg-[#f3f6f4] text-sm shadow-[0_28px_64px_rgba(11,61,42,0.16)]">
+              <div className="anim-rise border-line text-muted relative flex aspect-[16/10] items-center justify-center rounded-[14px] border bg-[#f3f6f4] text-sm shadow-[0_28px_64px_rgba(11,61,42,0.16)]">
                 Screenshot sistem internal
               </div>
             </div>
