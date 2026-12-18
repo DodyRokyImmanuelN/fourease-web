@@ -82,3 +82,35 @@ test("section kontak menampilkan formulir lengkap", async ({ page }) => {
     kontak.getByRole("link", { name: /Chat WhatsApp/ }),
   ).toHaveAttribute("href", /wa\.me/);
 });
+
+test("formulir kontak menampilkan kesalahan jika isian belum lengkap", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const kontak = page.locator("#kontak");
+  await kontak
+    .getByRole("button", { name: "Kirim Permintaan Konsultasi" })
+    .click();
+  await expect(
+    kontak.getByText("Isi nama Anda (minimal 2 huruf)"),
+  ).toBeVisible();
+  await expect(kontak.getByLabel("Nama", { exact: true })).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+});
+
+test("formulir kontak terkirim jika isian lengkap", async ({ page }) => {
+  await page.goto("/");
+  const kontak = page.locator("#kontak");
+  await kontak.getByLabel("Nama", { exact: true }).fill("Budi Santoso");
+  await kontak.getByLabel("Nomor WhatsApp atau email").fill("081234567890");
+  await kontak
+    .getByLabel("Ceritakan kebutuhan Anda")
+    .fill("Stok di gudang sering tidak cocok dengan catatan kasir.");
+  await kontak.getByRole("checkbox").check();
+  await kontak
+    .getByRole("button", { name: "Kirim Permintaan Konsultasi" })
+    .click();
+  await expect(kontak.getByRole("status")).toContainText("Terima kasih");
+});
