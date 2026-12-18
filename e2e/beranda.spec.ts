@@ -49,3 +49,12 @@ test("section tentang menampilkan empat alasan", async ({ page }) => {
   );
   await expect(tentang.getByRole("listitem")).toHaveCount(4);
 });
+
+test("section proses kerja menampilkan enam tahap", async ({ page }) => {
+  await page.goto("/");
+  const proses = page.locator("#proses");
+  await expect(proses.getByRole("listitem")).toHaveCount(6);
+  await expect(
+    proses.getByRole("heading", { name: "Konsultasi" }),
+  ).toBeVisible();
+});
