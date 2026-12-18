@@ -1,4 +1,5 @@
 import { MarkO } from "@/components/mark-o";
+import { Reveal } from "@/components/reveal";
 import { ringPaths } from "@/lib/brand";
 
 const reasons = [
@@ -30,15 +31,20 @@ export function About() {
       id="tentang"
       className="bg-brand-dark relative scroll-mt-20 overflow-hidden px-6 py-24 text-white md:px-8 md:py-28"
     >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 28 28"
-        className="absolute -right-40 -bottom-50 size-[620px]"
-      >
-        {ringPaths.map((d) => (
-          <path key={d} d={d} fill="none" stroke="#1e6b4d" strokeWidth="0.3" />
-        ))}
-      </svg>
+      <Reveal className="reveal-draw absolute -right-40 -bottom-50 size-[620px]">
+        <svg aria-hidden="true" viewBox="0 0 28 28" className="size-full">
+          {ringPaths.map((d) => (
+            <path
+              key={d}
+              d={d}
+              pathLength={1}
+              fill="none"
+              stroke="#1e6b4d"
+              strokeWidth="0.3"
+            />
+          ))}
+        </svg>
+      </Reveal>
 
       <div className="relative mx-auto grid max-w-[1200px] gap-14 lg:grid-cols-[1.2fr_1fr] lg:gap-22">
         <div>

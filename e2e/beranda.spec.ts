@@ -114,3 +114,11 @@ test("formulir kontak terkirim jika isian lengkap", async ({ page }) => {
     .click();
   await expect(kontak.getByRole("status")).toContainText("Terima kasih");
 });
+
+test("gambar portofolio tampil setelah di-scroll", async ({ page }) => {
+  await page.goto("/");
+  const gambar = page.locator("#portofolio [data-reveal]").first();
+  await expect(gambar).toHaveAttribute("data-reveal", "armed");
+  await gambar.scrollIntoViewIfNeeded();
+  await expect(gambar).toHaveAttribute("data-reveal", "in");
+});

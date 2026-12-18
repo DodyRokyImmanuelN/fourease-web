@@ -1,3 +1,5 @@
+import { Reveal } from "@/components/reveal";
+
 const projects = [
   {
     title: "Sistem Kasir Apotek",
@@ -45,9 +47,11 @@ export function Portfolio() {
               key={project.title}
               className={`flex flex-col items-center gap-10 lg:gap-18 ${index % 2 === 1 ? "lg:flex-row-reverse" : "lg:flex-row"}`}
             >
-              <div className="border-line text-muted flex aspect-[16/10] w-full items-center justify-center rounded-2xl border bg-[#f3f6f4] text-sm lg:w-[58%]">
-                {project.image}
-              </div>
+              <Reveal className="reveal-wipe w-full lg:w-[58%]">
+                <div className="border-line text-muted flex aspect-[16/10] w-full items-center justify-center rounded-2xl border bg-[#f3f6f4] text-sm">
+                  {project.image}
+                </div>
+              </Reveal>
               <div className="w-full lg:flex-1">
                 <h3 className="text-[32px] leading-[1.15] font-bold tracking-[-0.025em]">
                   {project.title}
