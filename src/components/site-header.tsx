@@ -12,7 +12,7 @@ const links = [
 
 export function SiteHeader() {
   return (
-    <header className="border-line sticky top-0 z-20 border-b bg-white">
+    <header className="site-header border-line sticky top-0 z-20 border-b bg-white">
       <div className="mx-auto flex h-18 max-w-[1200px] items-center justify-between gap-6 px-6 md:px-8">
         <Link href="/">
           <Logo className="h-7 w-auto" />
