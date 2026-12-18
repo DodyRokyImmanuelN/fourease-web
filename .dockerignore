@@ -1,0 +1,16 @@
+# Hanya kode sumber yang dikirim ke Docker. Hasil build, dependensi, dan rahasia tidak ikut.
+.git
+.github
+node_modules
+.next
+out
+coverage
+test-results
+playwright-report
+blob-report
+deploy
+e2e
+.env*
+*.pem
+.DS_Store
+npm-debug.log*

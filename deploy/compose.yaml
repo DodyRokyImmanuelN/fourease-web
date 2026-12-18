@@ -1,0 +1,37 @@
+# Susunan container di server. Salin ke /opt/fourease di VPS.
+name: fourease
+
+services:
+  web:
+    image: ghcr.io/dodyrokyimmanueln/fourease-web:latest
+    restart: unless-stopped
+    env_file: .env
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  caddy_data:
+  caddy_config:
