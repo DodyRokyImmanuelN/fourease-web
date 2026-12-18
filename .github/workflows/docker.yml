@@ -48,3 +48,27 @@ jobs:
             CONTACT_WHATSAPP_NUMBER=${{ vars.CONTACT_WHATSAPP_NUMBER || '6281234567890' }}
             CONTACT_EMAIL=${{ vars.CONTACT_EMAIL || 'halo@example.com' }}
             NOTIFY_EMAILS=${{ vars.NOTIFY_EMAILS || 'tim@example.com' }}
+
+  deploy:
+    needs: image
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Siapkan kunci SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Deploy ke server
+        run: ssh -T -o BatchMode=yes -i ~/.ssh/id_ed25519 deploy@${{ vars.DEPLOY_HOST }}
+
+      - name: Cek website bisa dibuka
+        run: curl --fail --silent --show-error --retry 6 --retry-delay 5 --retry-all-errors --output /dev/null "${{ vars.SITE_URL }}"
