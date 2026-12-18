@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Highlight } from "@/components/highlight";
 import { JsonLd } from "@/components/json-ld";
@@ -175,8 +176,17 @@ export default function SistemInternalPage() {
                   <path key={d} d={d} fill={i === 0 ? "#cfe5d6" : "#e1eee5"} />
                 ))}
               </svg>
-              <div className="anim-rise border-line text-muted relative flex aspect-[16/10] items-center justify-center rounded-[14px] border bg-[#f3f6f4] text-sm shadow-[0_28px_64px_rgba(11,61,42,0.16)]">
-                Screenshot sistem internal
+              <div className="anim-rise border-line relative overflow-hidden rounded-[14px] border shadow-[0_28px_64px_rgba(11,61,42,0.16)]">
+                <Image
+                  src="/portofolio/erp-gudang.webp"
+                  alt="Contoh dashboard sistem gudang dengan stok per gudang, produksi, pembelian, dan laporan keuangan"
+                  width={1600}
+                  height={1000}
+                  sizes="(min-width: 768px) 540px, 100vw"
+                  loading="eager"
+                  fetchPriority="high"
+                  className="h-auto w-full"
+                />
               </div>
             </div>
           </div>
@@ -233,17 +243,24 @@ export default function SistemInternalPage() {
         <div className="mx-auto max-w-[1200px]">
           <h2 className={h2Class}>Contoh proyek</h2>
           <div className="mt-10 flex flex-col items-center gap-10 lg:flex-row lg:gap-18">
-            <div className="border-line text-muted flex aspect-[16/10] w-full items-center justify-center rounded-2xl border bg-white text-sm lg:w-[58%]">
-              Screenshot sistem kasir apotek
+            <div className="border-line w-full overflow-hidden rounded-2xl border bg-white shadow-[0_20px_48px_rgba(11,61,42,0.10)] lg:w-[58%]">
+              <Image
+                src="/portofolio/kasir-apotek.webp"
+                alt="Tampilan halaman kasir apotek dengan daftar obat, keranjang belanja, dan pembayaran QRIS"
+                width={1600}
+                height={1000}
+                sizes="(min-width: 1024px) 680px, 100vw"
+                className="h-auto w-full"
+              />
             </div>
             <div className="w-full lg:flex-1">
               <h3 className="text-[32px] leading-[1.15] font-bold tracking-[-0.025em]">
                 Sistem Kasir Apotek
               </h3>
               <p className="text-muted mt-3">
-                Aplikasi kasir (POS) untuk mencatat transaksi penjualan di
-                apotek. Nama klien disamarkan dan tampilan sudah disesuaikan
-                dari sistem aslinya.
+                Aplikasi kasir dan stok apotek dengan stok per batch, pengingat
+                kedaluwarsa, shift kasir, dan laporan laba. Nama klien
+                disamarkan dan tampilan didesain ulang dengan data contoh.
               </p>
               <Link
                 href="/#portofolio"

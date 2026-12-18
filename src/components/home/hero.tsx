@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Highlight } from "@/components/highlight";
 import { HeroWatcher } from "@/components/home/hero-watcher";
 import { ringPaths } from "@/lib/brand";
@@ -46,8 +47,17 @@ export function Hero() {
               <path key={d} d={d} fill={i === 0 ? "#cfe5d6" : "#e1eee5"} />
             ))}
           </svg>
-          <div className="anim-rise border-line text-muted relative flex aspect-[16/10] items-center justify-center rounded-[14px] border bg-[#f3f6f4] text-sm shadow-[0_28px_64px_rgba(11,61,42,0.16)]">
-            Screenshot proyek unggulan
+          <div className="anim-rise border-line relative overflow-hidden rounded-[14px] border shadow-[0_28px_64px_rgba(11,61,42,0.16)]">
+            <Image
+              src="/portofolio/dashboard-apotek.webp"
+              alt="Contoh dashboard sistem kasir apotek buatan Fourease dengan ringkasan penjualan, tren mingguan, dan stok yang segera kedaluwarsa"
+              width={1600}
+              height={1000}
+              sizes="(min-width: 768px) 540px, 100vw"
+              loading="eager"
+              fetchPriority="high"
+              className="h-auto w-full"
+            />
           </div>
         </div>
       </div>
