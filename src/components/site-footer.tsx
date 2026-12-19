@@ -103,9 +103,22 @@ export async function SiteFooter() {
           </Reveal>
         </div>
 
-        <p className="border-t border-white/10 py-6 text-sm">
-          © {year} Fourease. Semua hak dilindungi.
-        </p>
+        {/* pb-24: ruang untuk tombol WhatsApp yang melayang di kanan bawah */}
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-6 pb-24 text-sm md:pb-8">
+          <p>© {year} Fourease. Semua hak dilindungi.</p>
+          <Link
+            href="/kebijakan-privasi"
+            className="underline-offset-4 transition-colors hover:text-white hover:underline"
+          >
+            Kebijakan Privasi
+          </Link>
+          <Link
+            href="/syarat-ketentuan"
+            className="underline-offset-4 transition-colors hover:text-white hover:underline"
+          >
+            Syarat &amp; Ketentuan
+          </Link>
+        </div>
       </div>
     </footer>
   );
