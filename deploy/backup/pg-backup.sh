@@ -115,6 +115,10 @@ age -R "$RECIPIENTS" -o "$WORK/$NAME.roles.sql.age" "$WORK/$NAME.roles.sql"
 rm -f "$WORK/$NAME.dump" "$WORK/$NAME.roles.sql"
 
 # ---------- 4. Upload dan cek ----------
+# Pastikan folder tujuan ada (folder weekly baru terisi hari Minggu).
+rclone mkdir "$RCLONE_REMOTE/daily"
+rclone mkdir "$RCLONE_REMOTE/weekly"
+
 log "Upload ke $RCLONE_REMOTE/daily ..."
 rclone copy "$WORK" "$RCLONE_REMOTE/daily" --include "$NAME.*" --retries 5
 rclone check "$WORK" "$RCLONE_REMOTE/daily" --include "$NAME.*" --one-way
