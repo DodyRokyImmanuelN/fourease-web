@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+# Backup harian database Postgres Fourease.
+#
+# Alur:
+#   1. pg_dump database "fourease" dan daftar user (roles)
+#   2. UJI PEMULIHAN: dump dipulihkan ke container Postgres sementara, lalu dicek isinya
+#   3. Enkripsi dengan age (server hanya punya kunci publik, tidak bisa membuka backup)
+#   4. Upload ke Google Drive lewat rclone, lalu checksum dicek ulang
+#   5. Hapus backup lama (7 harian, 4 mingguan), lapor ke healthchecks.io
+#
+# Dijalankan oleh systemd timer fourease-backup.timer. Manual: ./pg-backup.sh
+set -Eeuo pipefail
+umask 077
+
+BASE=/opt/fourease
+DIR="$BASE/backup"
+# shellcheck source=/dev/null
+source "$DIR/backup.env"
+
+: "${RCLONE_REMOTE:?RCLONE_REMOTE belum diisi di backup.env}"
+RECIPIENTS="$DIR/age-recipients.txt"
+WORK="$DIR/work"
+LOCAL_KEEP=3
+DAILY_KEEP_DAYS=8
+WEEKLY_KEEP_DAYS=29
+TEST_CONTAINER="fourease-restore-test"
+TS="$(date +%Y-%m-%d_%H%M)"
+NAME="fourease_${TS}"
+
+log() { echo "[$(date '+%F %T')] $*"; }
+
+ping_hc() {
+  if [[ -n "${HC_URL:-}" ]]; then
+    curl -fsS -m 10 --retry 3 --data-raw "${2:-}" "${HC_URL}${1}" >/dev/null || true
+  fi
+}
+
+cleanup() {
+  docker rm -f "$TEST_CONTAINER" >/dev/null 2>&1 || true
+  rm -f "$WORK/$NAME.dump" "$WORK/$NAME.roles.sql"
+}
+
+on_error() {
+  local line=$1
+  log "GAGAL di baris $line"
+  ping_hc "/fail" "Backup gagal di baris $line pada $(hostname) $(date '+%F %T')"
+}
+
+trap 'on_error $LINENO' ERR
+trap cleanup EXIT
+
+[[ -s "$RECIPIENTS" ]] || { log "Kunci publik age belum ada: $RECIPIENTS"; exit 1; }
+mkdir -p "$WORK"
+ping_hc "/start"
+
+compose() { docker compose -f "$BASE/compose.yaml" "$@"; }
+
+# ---------- 1. Dump ----------
+log "Dump database..."
+compose exec -T db pg_dump -U postgres -d fourease --format=custom --compress=6 \
+  >"$WORK/$NAME.dump"
+compose exec -T db pg_dumpall -U postgres --roles-only >"$WORK/$NAME.roles.sql"
+[[ -s "$WORK/$NAME.dump" ]] || { log "Dump kosong"; exit 1; }
+log "Ukuran dump: $(du -h "$WORK/$NAME.dump" | cut -f1)"
+
+# ---------- 2. Uji pemulihan ----------
+log "Uji pemulihan ke container sementara..."
+docker rm -f "$TEST_CONTAINER" >/dev/null 2>&1 || true
+docker run -d --name "$TEST_CONTAINER" --network none --memory 512m \
+  -e POSTGRES_HOST_AUTH_METHOD=trust \
+  --tmpfs /var/lib/postgresql:rw,size=1g \
+  postgres:18-alpine >/dev/null
+
+# Entrypoint menyalakan server sementara untuk inisialisasi lalu menyalakan ulang,
+# jadi tunggu sampai inisialisasi selesai DAN server siap.
+ready=0
+for _ in $(seq 1 60); do
+  if grep -q "PostgreSQL init process complete" < <(docker logs "$TEST_CONTAINER" 2>&1) &&
+    docker exec "$TEST_CONTAINER" pg_isready -U postgres -q 2>/dev/null; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+(( ready == 1 )) || { log "Container uji tidak siap dalam 60 detik"; exit 1; }
+
+# Pulihkan daftar user dulu. Error "role postgres already exists" wajar, jadi diabaikan.
+docker exec -i "$TEST_CONTAINER" psql -U postgres -q \
+  <"$WORK/$NAME.roles.sql" >/dev/null 2>&1 || true
+docker exec "$TEST_CONTAINER" createdb -U postgres fourease
+docker exec -i "$TEST_CONTAINER" pg_restore -U postgres -d fourease \
+  --exit-on-error <"$WORK/$NAME.dump"
+
+q() { docker exec "$TEST_CONTAINER" psql -U postgres -d fourease -At -c "$1"; }
+TABLES=$(q "select count(*) from information_schema.tables where table_schema = 'app'")
+MIGRATION=$(q "select coalesce(max(name), '-') from app.kysely_migration")
+TASKS=$(q "select count(*) from app.tasks")
+LEADS=$(q "select count(*) from app.leads")
+SOURCE_TASKS=$(compose exec -T db psql -U postgres -d fourease -At -c "select count(*) from app.tasks")
+if (( TABLES < 8 )); then
+  log "Hasil pemulihan tidak lengkap: hanya $TABLES tabel"
+  exit 1
+fi
+if (( TASKS > SOURCE_TASKS )); then
+  log "Jumlah task hasil pemulihan ($TASKS) tidak masuk akal (asli $SOURCE_TASKS)"
+  exit 1
+fi
+log "Pemulihan OK: $TABLES tabel, migrasi $MIGRATION, $TASKS task, $LEADS lead"
+docker rm -f "$TEST_CONTAINER" >/dev/null
+
+# ---------- 3. Enkripsi ----------
+log "Enkripsi..."
+age -R "$RECIPIENTS" -o "$WORK/$NAME.dump.age" "$WORK/$NAME.dump"
+age -R "$RECIPIENTS" -o "$WORK/$NAME.roles.sql.age" "$WORK/$NAME.roles.sql"
+rm -f "$WORK/$NAME.dump" "$WORK/$NAME.roles.sql"
+
+# ---------- 4. Upload dan cek ----------
+log "Upload ke $RCLONE_REMOTE/daily ..."
+rclone copy "$WORK" "$RCLONE_REMOTE/daily" --include "$NAME.*" --retries 5
+rclone check "$WORK" "$RCLONE_REMOTE/daily" --include "$NAME.*" --one-way
+if [[ "$(date +%u)" == "7" ]]; then
+  log "Hari Minggu: salin juga ke weekly"
+  rclone copy "$WORK" "$RCLONE_REMOTE/weekly" --include "$NAME.*" --retries 5
+  rclone check "$WORK" "$RCLONE_REMOTE/weekly" --include "$NAME.*" --one-way
+fi
+
+# ---------- 5. Bersih-bersih ----------
+rclone delete "$RCLONE_REMOTE/daily" --min-age "${DAILY_KEEP_DAYS}d"
+rclone delete "$RCLONE_REMOTE/weekly" --min-age "${WEEKLY_KEEP_DAYS}d"
+# Simpan beberapa backup terenkripsi terakhir di server untuk pemulihan cepat.
+# Nama file berisi tanggal, jadi urutan nama = urutan waktu.
+shopt -s nullglob
+local_dumps=("$WORK"/fourease_*.dump.age)
+shopt -u nullglob
+if (( ${#local_dumps[@]} > LOCAL_KEEP )); then
+  for f in "${local_dumps[@]:0:${#local_dumps[@]}-LOCAL_KEEP}"; do
+    rm -f "$f" "${f%.dump.age}.roles.sql.age"
+  done
+fi
+
+log "SELESAI: $NAME"
+ping_hc "" "OK $NAME: $TABLES tabel, migrasi $MIGRATION, $TASKS task, $LEADS lead"
