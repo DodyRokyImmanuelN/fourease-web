@@ -83,6 +83,26 @@ services:
         max-size: 10m
         max-file: "3"
 
+  # Sistem AI agent: worker + sinkronisasi Notion. Image dari repo fourease-agents.
+  # Konfigurasi dan API key di agents.env (lihat agents.env.example).
+  agents:
+    image: ghcr.io/dodyrokyimmanueln/fourease-agents:latest
+    restart: unless-stopped
+    env_file: agents.env
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+    mem_limit: 512m
+    # Beri waktu task yang sedang berjalan untuk selesai. Kalau lewat, task dipulihkan otomatis.
+    stop_grace_period: 2m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
 networks:
   backend:
 
