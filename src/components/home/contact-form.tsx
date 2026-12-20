@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { SERVICES, type ConsultationState } from "@/lib/consultation";
 import { submitConsultation } from "@/server/actions/submit-consultation";
@@ -153,11 +154,33 @@ export function ContactForm() {
             defaultChecked={values?.setuju === "on"}
             className="accent-brand mt-0.5 size-4.5 shrink-0"
           />
-          Saya setuju data ini digunakan Fourease untuk menghubungi saya terkait
-          konsultasi ini, sesuai Pemberitahuan Privasi.
+          <span>
+            Saya setuju data ini digunakan Fourease untuk menghubungi saya
+            terkait konsultasi ini, sesuai{" "}
+            <Link
+              href="/kebijakan-privasi"
+              target="_blank"
+              rel="noopener"
+              className="text-brand font-semibold underline underline-offset-2"
+            >
+              Kebijakan Privasi
+            </Link>
+            .
+          </span>
         </label>
         <FieldError name="setuju" errors={errors} />
       </div>
+
+      {/* ID kiriman dibuat di browser (bukan saat render server) dan tetap sama
+          kalau formulir dikirim ulang, supaya tidak ada data ganda. */}
+      <input
+        type="hidden"
+        name="kirimanId"
+        defaultValue={values?.kirimanId}
+        ref={(input) => {
+          if (input && !input.value) input.value = crypto.randomUUID();
+        }}
+      />
 
       <div aria-hidden="true" className="hidden">
         <label>
