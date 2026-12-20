@@ -14,6 +14,7 @@ export const FIELDS = [
   "layanan",
   "cerita",
   "setuju",
+  "kirimanId",
 ] as const;
 
 function isPhoneOrEmail(value: string) {
@@ -40,6 +41,8 @@ export const consultationSchema = z.object({
     .min(10, "Ceritakan kebutuhan Anda minimal 10 huruf")
     .max(2000),
   setuju: z.literal("on", { error: "Centang persetujuan untuk melanjutkan" }),
+  /** ID unik satu kiriman, supaya formulir yang terkirim dua kali tidak membuat data ganda. */
+  kirimanId: z.uuid().optional().catch(undefined),
 });
 
 export type Consultation = z.infer<typeof consultationSchema>;
@@ -59,4 +62,31 @@ export function parseConsultation(formData: FormData) {
     FIELDS.map((field) => [field, formData.get(field) ?? undefined]),
   );
   return consultationSchema.safeParse(raw);
+}
+
+/** Data yang dikirim ke sistem agent (penerima formulir di fourease-agents). */
+export type IntakePayload = {
+  kirimanId: string;
+  nama: string;
+  usaha?: string;
+  kontak: string;
+  layanan: string;
+  cerita: string;
+  setujuPada: string;
+};
+
+export function toIntakePayload(
+  data: Consultation,
+  kirimanId: string,
+  now: Date,
+): IntakePayload {
+  return {
+    kirimanId,
+    nama: data.nama,
+    ...(data.usaha ? { usaha: data.usaha } : {}),
+    kontak: data.kontak,
+    layanan: data.layanan,
+    cerita: data.cerita,
+    setujuPada: now.toISOString(),
+  };
 }
