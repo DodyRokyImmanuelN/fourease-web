@@ -75,7 +75,21 @@ export interface AuditLogTable {
   created_at: Timestamp;
 }
 
+export interface MediaTable {
+  id: Generated<string>;
+  file_name: string;
+  original_name: string;
+  alt: Generated<string>;
+  width: number;
+  height: number;
+  size_bytes: number;
+  uploaded_by: string | null;
+  created_at: CreatedAt;
+  updated_at: CreatedAt;
+}
+
 export interface Database {
+  media: MediaTable;
   admin_users: AdminUsersTable;
   admin_sessions: AdminSessionsTable;
   admin_login_challenges: AdminLoginChallengesTable;

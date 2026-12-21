@@ -47,3 +47,6 @@ next-env.d.ts
 
 # database lokal untuk development (npm run db:dev)
 /.local-db/
+
+# gambar unggahan saat development
+/.local-media/

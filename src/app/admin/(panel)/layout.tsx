@@ -5,6 +5,7 @@ import { logoutAction } from "./actions";
 
 const menu = [
   { href: "/admin", label: "Dashboard" },
+  { href: "/admin/media", label: "Media" },
   { href: "/admin/akun", label: "Akun saya" },
 ];
 

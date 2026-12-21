@@ -16,7 +16,6 @@ const upcoming = [
     title: "Halaman & FAQ",
     text: "Kebijakan Privasi, Syarat & Ketentuan, dan FAQ.",
   },
-  { title: "Media", text: "Unggah dan kelola gambar." },
 ];
 
 export default async function DashboardPage() {
