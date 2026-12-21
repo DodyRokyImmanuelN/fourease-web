@@ -13,7 +13,32 @@ describe("parseSiteConfig", () => {
       whatsappNumber: "6281234567890",
       contactEmail: "halo@fourease.id",
       notifyEmails: ["a@fourease.id", "b@fourease.id"],
+      instagramUrl: undefined,
     });
+  });
+
+  it("membaca alamat Instagram, dan menganggap kosong sama dengan tidak ada", () => {
+    expect(
+      parseSiteConfig({
+        ...validEnv,
+        INSTAGRAM_URL: "https://www.instagram.com/fourease.id",
+      }).instagramUrl,
+    ).toBe("https://www.instagram.com/fourease.id");
+    expect(
+      parseSiteConfig({ ...validEnv, INSTAGRAM_URL: "" }).instagramUrl,
+    ).toBeUndefined();
+  });
+
+  it("menolak alamat Instagram yang bukan instagram.com", () => {
+    expect(() =>
+      parseSiteConfig({ ...validEnv, INSTAGRAM_URL: "https://contoh.com/a" }),
+    ).toThrow("INSTAGRAM_URL");
+    expect(() =>
+      parseSiteConfig({
+        ...validEnv,
+        INSTAGRAM_URL: "http://instagram.com/fourease.id",
+      }),
+    ).toThrow("INSTAGRAM_URL");
   });
 
   it("menolak nomor WhatsApp yang diawali 0", () => {

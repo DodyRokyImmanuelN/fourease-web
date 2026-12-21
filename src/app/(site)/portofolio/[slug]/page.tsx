@@ -93,7 +93,7 @@ async function ProjectDetail({
       </dl>
 
       {project.cover ? (
-        <div className="border-line mt-10 overflow-hidden rounded-2xl border shadow-[0_20px_48px_rgba(11,61,42,0.10)]">
+        <div className="border-line mt-10 overflow-hidden rounded-2xl border shadow-[0_20px_48px_rgba(28,61,18,0.10)]">
           <Image
             src={project.cover.url}
             alt={project.cover.alt}

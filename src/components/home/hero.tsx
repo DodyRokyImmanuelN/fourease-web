@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Highlight } from "@/components/highlight";
 import { HeroWatcher } from "@/components/home/hero-watcher";
-import { ringPaths } from "@/lib/brand";
+import { cloverLeaves } from "@/lib/brand";
 
 export function Hero() {
   return (
@@ -40,14 +40,14 @@ export function Hero() {
         <div className="relative">
           <svg
             aria-hidden="true"
-            viewBox="0 0 28 28"
+            viewBox="0 0 100 100"
             className="anim-bloom absolute -top-[90px] -right-[110px] h-[480px] w-[480px]"
           >
-            {ringPaths.map((d, i) => (
-              <path key={d} d={d} fill={i === 0 ? "#cfe5d6" : "#e1eee5"} />
+            {cloverLeaves.map((d, i) => (
+              <path key={d} d={d} fill={i === 0 ? "#d4eac6" : "#e5f1dd"} />
             ))}
           </svg>
-          <div className="anim-rise border-line relative overflow-hidden rounded-[14px] border shadow-[0_28px_64px_rgba(11,61,42,0.16)]">
+          <div className="anim-rise border-line relative overflow-hidden rounded-[14px] border shadow-[0_28px_64px_rgba(28,61,18,0.16)]">
             <Image
               src="/portofolio/dashboard-apotek.webp"
               alt="Contoh dashboard sistem kasir apotek buatan Fourease dengan ringkasan penjualan, tren mingguan, dan stok yang segera kedaluwarsa"

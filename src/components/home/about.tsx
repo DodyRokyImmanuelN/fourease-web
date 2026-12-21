@@ -1,6 +1,6 @@
 import { MarkO } from "@/components/mark-o";
 import { Reveal } from "@/components/reveal";
-import { ringPaths } from "@/lib/brand";
+import { cloverLeaves } from "@/lib/brand";
 
 const reasons = [
   {
@@ -32,15 +32,15 @@ export function About() {
       className="bg-brand-dark relative scroll-mt-20 overflow-hidden px-6 py-24 text-white md:px-8 md:py-28"
     >
       <Reveal className="reveal-draw absolute -right-40 -bottom-50 size-[620px]">
-        <svg aria-hidden="true" viewBox="0 0 28 28" className="size-full">
-          {ringPaths.map((d) => (
+        <svg aria-hidden="true" viewBox="0 0 100 100" className="size-full">
+          {cloverLeaves.map((d) => (
             <path
               key={d}
               d={d}
               pathLength={1}
               fill="none"
-              stroke="#1e6b4d"
-              strokeWidth="0.3"
+              stroke="#27511a"
+              strokeWidth="0.8"
             />
           ))}
         </svg>
@@ -52,7 +52,7 @@ export function About() {
             Tim kecil yang memegang proyek Anda dari konsultasi pertama sampai
             sistem dipakai setiap hari.
           </h2>
-          <p className="mt-5 text-[#bfcbc3]">
+          <p className="mt-5 text-[#c3d1bd]">
             Fourease terdiri dari project manager, desainer, frontend developer,
             dan backend developer.
           </p>
@@ -64,7 +64,7 @@ export function About() {
               <MarkO className="text-highlight mt-1.5 size-3.5 shrink-0" />
               <div>
                 <p className="text-lg font-semibold">{reason.title}</p>
-                <p className="mt-1 text-[#bfcbc3]">{reason.description}</p>
+                <p className="mt-1 text-[#c3d1bd]">{reason.description}</p>
               </div>
             </li>
           ))}

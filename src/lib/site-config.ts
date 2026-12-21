@@ -21,12 +21,27 @@ const siteConfigSchema = z.object({
         .array(z.email("berisi alamat email yang tidak valid"))
         .min(1, "minimal satu email"),
     ),
+  // Opsional. Kosong = tautan Instagram tidak ditampilkan.
+  INSTAGRAM_URL: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined)
+    .pipe(
+      z
+        .url({
+          protocol: /^https$/,
+          hostname: /^(www\.)?instagram\.com$/,
+          error: "harus alamat https://www.instagram.com/nama_akun",
+        })
+        .optional(),
+    ),
 });
 
 export type SiteConfig = {
   whatsappNumber: string;
   contactEmail: string;
   notifyEmails: string[];
+  instagramUrl?: string;
 };
 
 export function parseSiteConfig(
@@ -45,5 +60,6 @@ export function parseSiteConfig(
     whatsappNumber: result.data.CONTACT_WHATSAPP_NUMBER,
     contactEmail: result.data.CONTACT_EMAIL,
     notifyEmails: result.data.NOTIFY_EMAILS,
+    instagramUrl: result.data.INSTAGRAM_URL,
   };
 }
