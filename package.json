@@ -14,12 +14,14 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "db:dev": "tsx scripts/db-dev.ts",
-    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/db-migrate.ts"
+    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/db-migrate.ts",
+    "admin": "tsx --env-file-if-exists=.env.local scripts/admin.ts"
   },
   "dependencies": {
     "kysely": "^0.29.10",
     "next": "16.5.1",
     "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
@@ -32,6 +34,7 @@
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.1",
@@ -53,7 +56,6 @@
     "@embedded-postgres/darwin-x64": true,
     "@embedded-postgres/linux-x64": true,
     "@embedded-postgres/linux-arm64": true,
-    "esbuild": true,
-    "fsevents@2.3.3": true
+    "esbuild": true
   }
 }

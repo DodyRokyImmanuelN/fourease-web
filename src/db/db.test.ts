@@ -9,6 +9,7 @@ import { bootstrapWebDatabase, urlFor } from "./bootstrap";
 import { createDb } from "./create-db";
 import { startLocalPostgres, type LocalPostgres } from "./local-postgres";
 import { migrateToLatest, pendingMigrations } from "./migrate";
+import { migrations } from "./migrations";
 import { WEB_APP_ROLE, WEB_DATABASE, WEB_OWNER_ROLE } from "./roles";
 
 const OWNER_PW = "owner-password-for-test";
@@ -67,11 +68,13 @@ describe("database website", () => {
   it("migrasi jalan sekali, lalu tidak ada yang tertunda", async () => {
     const owner = createDb(ownerUrl, { max: 1 });
     try {
-      expect(await pendingMigrations(owner)).toEqual(["0001_init"]);
+      const all = Object.keys(migrations).sort();
+      expect(all[0]).toBe("0001_init");
+      expect(await pendingMigrations(owner)).toEqual(all);
       const first = await migrateToLatest(owner);
-      expect(first.results?.map((r) => [r.migrationName, r.status])).toEqual([
-        ["0001_init", "Success"],
-      ]);
+      expect(first.results?.map((r) => [r.migrationName, r.status])).toEqual(
+        all.map((name) => [name, "Success"]),
+      );
       const second = await migrateToLatest(owner);
       expect(second.results).toEqual([]);
       expect(await pendingMigrations(owner)).toEqual([]);
