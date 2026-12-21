@@ -26,12 +26,14 @@ COPY . .
 RUN npm run build
 
 # Skrip migrasi dan alat admin dibundel jadi satu file masing-masing, supaya bisa
-# dijalankan di image akhir tanpa node_modules: node migrate.mjs, node admin.mjs
+# dijalankan di image akhir: node migrate.mjs, node admin.mjs. sharp (pengolah gambar,
+# punya file native) tidak dibundel; diambil dari node_modules bawaan Next.js.
 RUN BANNER="import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" && \
     npx esbuild scripts/db-migrate.ts --bundle --platform=node --format=esm \
       --target=node22 --external:pg-native --outfile=dist/migrate.mjs "--banner:js=$BANNER" && \
     npx esbuild scripts/admin.ts --bundle --platform=node --format=esm \
-      --target=node22 --external:pg-native --outfile=dist/admin.mjs "--banner:js=$BANNER"
+      --target=node22 --external:pg-native --external:sharp \
+      --outfile=dist/admin.mjs "--banner:js=$BANNER"
 
 # Tahap 3: image akhir yang dijalankan di server
 FROM node:26-alpine AS runner

@@ -54,10 +54,17 @@ Di server (`/opt/fourease`):
 ```bash
 docker compose run --rm web node admin.mjs buat
 docker compose run --rm web node admin.mjs daftar
+docker compose run --rm web node admin.mjs impor-portofolio  # pindahkan 2 proyek awal ke database (sekali)
 docker compose run --rm web node admin.mjs reset-2fa email@contoh.com      # HP hilang & kode cadangan hilang
 docker compose run --rm web node admin.mjs reset-password email@contoh.com
 docker compose run --rm web node admin.mjs nonaktifkan email@contoh.com
 ```
+
+Isi panel: Portofolio, Artikel (editor visual Tiptap), FAQ, Media, dan khusus admin:
+Halaman legal (setiap simpan = versi baru, riwayat tidak bisa diubah), Pengguna, Log.
+Konten publik dibaca dari database lalu di-cache; cache diperbarui seketika saat konten
+disimpan di admin. Kalau database tidak bisa dibaca (misalnya di CI), website memakai
+konten bawaan di `src/content/seed/`.
 
 Gambar yang diunggah di `/admin/media` diubah ke WebP (maksimal 2400 px, tanpa EXIF/GPS),
 disimpan di `MEDIA_DIR` (laptop: `.local-media/`, server: volume `fourease_web_media`),

@@ -163,3 +163,55 @@ html[data-hero-visible="true"] .floating-whatsapp {
       border-color 0.3s;
   }
 }
+
+/* Editor tulisan di admin (Tiptap) */
+.rich-editor h2 {
+  margin-top: 1.6em;
+  font-size: 1.6em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.rich-editor h3 {
+  margin-top: 1.3em;
+  font-size: 1.25em;
+  font-weight: 700;
+}
+.rich-editor p {
+  margin-top: 0.8em;
+}
+.rich-editor ul {
+  margin-top: 0.8em;
+  list-style: disc;
+  padding-left: 1.5em;
+}
+.rich-editor ol {
+  margin-top: 0.8em;
+  list-style: decimal;
+  padding-left: 1.5em;
+}
+.rich-editor blockquote {
+  margin-top: 0.8em;
+  border-left: 4px solid var(--color-brand);
+  padding-left: 1em;
+  color: var(--color-muted);
+}
+.rich-editor a {
+  color: var(--color-brand);
+  text-decoration: underline;
+}
+.rich-editor img {
+  margin-top: 1em;
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.rich-editor img.ProseMirror-selectednode {
+  outline: 3px solid var(--color-brand);
+}
+.rich-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--color-muted);
+  pointer-events: none;
+}

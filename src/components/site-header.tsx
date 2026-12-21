@@ -4,7 +4,8 @@ import { MobileMenu } from "@/components/mobile-menu";
 
 const links = [
   { href: "/#layanan", label: "Layanan" },
-  { href: "/#portofolio", label: "Portofolio" },
+  { href: "/portofolio", label: "Portofolio" },
+  { href: "/artikel", label: "Artikel" },
   { href: "/#proses", label: "Proses Kerja" },
   { href: "/#tentang", label: "Tentang" },
   { href: "/#faq", label: "FAQ" },
@@ -17,7 +18,7 @@ export function SiteHeader() {
         <Link href="/">
           <Logo className="h-7 w-auto" />
         </Link>
-        <nav aria-label="Navigasi utama" className="hidden md:block">
+        <nav aria-label="Navigasi utama" className="hidden lg:block">
           <ul className="flex gap-8 text-[15px] font-medium">
             {links.map((link) => (
               <li key={link.href}>
@@ -33,7 +34,7 @@ export function SiteHeader() {
         </nav>
         <Link
           href="/#kontak"
-          className="bg-brand hover:bg-brand-dark hidden rounded-lg px-5 py-3 font-semibold text-white transition-colors md:block"
+          className="bg-brand hover:bg-brand-dark hidden rounded-lg px-5 py-3 font-semibold text-white transition-colors lg:block"
         >
           Hubungi Kami
         </Link>

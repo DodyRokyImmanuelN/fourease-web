@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { About } from "@/components/home/about";
 import { Contact } from "@/components/home/contact";
 import { Faq } from "@/components/home/faq";
 import { Hero } from "@/components/home/hero";
+import { LatestArticles } from "@/components/home/latest-articles";
 import { Portfolio } from "@/components/home/portfolio";
 import { Process } from "@/components/home/process";
 import { Services } from "@/components/home/services";
 import { JsonLd } from "@/components/json-ld";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { getArticles, getFaqs, getProjects } from "@/server/public-content";
 import { getSiteConfig } from "@/server/site-config";
 
 export const metadata: Metadata = {
@@ -42,11 +46,48 @@ export default function Home() {
       />
       <Hero />
       <Services />
-      <Portfolio />
+      <Suspense
+        fallback={
+          <section id="portofolio" aria-busy="true" className="min-h-[60vh]" />
+        }
+      >
+        <HomePortfolio />
+      </Suspense>
       <About />
       <Process />
-      <Faq />
+      <Suspense fallback={null}>
+        <HomeArticles />
+      </Suspense>
+      <Suspense
+        fallback={
+          <section id="faq" aria-busy="true" className="min-h-[480px]" />
+        }
+      >
+        <HomeFaq />
+      </Suspense>
       <Contact />
     </main>
   );
+}
+
+// Bagian di bawah membaca database saat ada pengunjung, lalu disimpan di cache
+// sampai konten diubah di admin.
+
+async function HomePortfolio() {
+  await connection();
+  const projects = await getProjects();
+  const featured = projects.filter((project) => project.featured);
+  const shown = (featured.length > 0 ? featured : projects).slice(0, 3);
+  return <Portfolio projects={shown} total={projects.length} />;
+}
+
+async function HomeArticles() {
+  await connection();
+  const articles = await getArticles();
+  return <LatestArticles articles={articles.slice(0, 3)} />;
+}
+
+async function HomeFaq() {
+  await connection();
+  return <Faq items={await getFaqs()} />;
 }

@@ -3,18 +3,27 @@ import { Logo } from "@/components/logo";
 import { requireSession } from "@/server/auth/session";
 import { logoutAction } from "./actions";
 
-const menu = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/media", label: "Media" },
-  { href: "/admin/akun", label: "Akun saya" },
+const MENU = [
+  { href: "/admin", label: "Dashboard", adminOnly: false },
+  { href: "/admin/portofolio", label: "Portofolio", adminOnly: false },
+  { href: "/admin/artikel", label: "Artikel", adminOnly: false },
+  { href: "/admin/faq", label: "FAQ", adminOnly: false },
+  { href: "/admin/media", label: "Media", adminOnly: false },
+  { href: "/admin/halaman", label: "Halaman", adminOnly: true },
+  { href: "/admin/pengguna", label: "Pengguna", adminOnly: true },
+  { href: "/admin/log", label: "Log", adminOnly: true },
 ];
 
 export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
-  const { user } = await requireSession();
+  // Halaman Akun saya tetap bisa dibuka walau password sementara belum diganti.
+  const { user } = await requireSession({ allowPasswordChange: true });
+  const menu = user.mustChangePassword
+    ? []
+    : MENU.filter((item) => !item.adminOnly || user.role === "admin");
   return (
     <div className="min-h-screen">
       <header className="border-line border-b bg-white">
-        <div className="mx-auto flex h-16 max-w-[1100px] items-center justify-between gap-4 px-5">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5">
           <div className="flex items-center gap-6">
             <Link href="/admin" className="flex items-center gap-2.5">
               <Logo className="h-6 w-auto" decorative />
@@ -22,7 +31,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
                 Admin
               </span>
             </Link>
-            <nav aria-label="Menu admin" className="hidden sm:block">
+            <nav aria-label="Menu admin" className="hidden xl:block">
               <ul className="flex gap-5 text-[14px] font-medium">
                 {menu.map((item) => (
                   <li key={item.href}>
@@ -35,7 +44,12 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
             </nav>
           </div>
           <div className="flex items-center gap-4 text-[14px]">
-            <span className="text-muted hidden md:inline">{user.name}</span>
+            <Link
+              href="/admin/akun"
+              className="text-muted hover:text-brand hidden md:inline"
+            >
+              {user.name}
+            </Link>
             <form action={logoutAction}>
               <button
                 type="submit"

@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Kode cadangan" };
 export default async function RecoveryCodesPage({
   searchParams,
 }: PageProps<"/admin/kode-cadangan">) {
-  const { user } = await requireSession();
+  const { user } = await requireSession({ allowPasswordChange: true });
   const { baru } = await searchParams;
   const left = await remainingRecoveryCodes(getDb(), user.id);
   return (

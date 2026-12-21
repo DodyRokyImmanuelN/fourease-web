@@ -132,10 +132,14 @@ describe("pustaka media", () => {
     ).toBe(true);
     expect((await getMedia(db, item.id))?.alt).toBe("Dashboard stok");
 
-    expect(await deleteMedia(db, dir, { id: item.id, userId })).toBe(true);
+    expect(await deleteMedia(db, dir, { id: item.id, userId })).toEqual({
+      kind: "deleted",
+    });
     expect(await getMedia(db, item.id)).toBeNull();
     expect(await readdir(dir)).toEqual([]);
-    expect(await deleteMedia(db, dir, { id: item.id, userId })).toBe(false);
+    expect(await deleteMedia(db, dir, { id: item.id, userId })).toEqual({
+      kind: "not_found",
+    });
   });
 
   it("gambar yang ditolak tidak meninggalkan file atau data", async () => {

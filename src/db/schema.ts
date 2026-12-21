@@ -26,6 +26,7 @@ export interface AdminUsersTable {
   >;
   disabled_at: Date | null;
   last_login_at: Date | null;
+  must_change_password: Generated<boolean>;
   created_at: CreatedAt;
   updated_at: CreatedAt;
 }
@@ -88,7 +89,84 @@ export interface MediaTable {
   updated_at: CreatedAt;
 }
 
+export type PublishStatus = "draft" | "published";
+export type ProjectCategory = "website" | "aplikasi" | "sistem-internal";
+
+export interface ProjectsTable {
+  id: Generated<string>;
+  slug: string;
+  title: string;
+  summary: string;
+  category: ProjectCategory;
+  industry: Generated<string>;
+  project_type: Generated<string>;
+  year: number | null;
+  is_concept: Generated<boolean>;
+  challenge: Generated<string>;
+  solution: Generated<string>;
+  features: ColumnType<string[], string | undefined, string>;
+  cover_media_id: string | null;
+  featured: Generated<boolean>;
+  sort_order: Generated<number>;
+  status: Generated<PublishStatus>;
+  published_at: Date | null;
+  created_by: string | null;
+  updated_by: string | null;
+  created_at: CreatedAt;
+  updated_at: CreatedAt;
+}
+
+export interface ProjectImagesTable {
+  project_id: string;
+  media_id: string;
+  position: number;
+}
+
+export interface ArticlesTable {
+  id: Generated<string>;
+  slug: string;
+  title: string;
+  excerpt: Generated<string>;
+  content: ColumnType<unknown, string | undefined, string>;
+  cover_media_id: string | null;
+  status: Generated<PublishStatus>;
+  published_at: Date | null;
+  author_id: string | null;
+  created_at: CreatedAt;
+  updated_at: CreatedAt;
+}
+
+export interface PagesTable {
+  slug: string;
+  title: string;
+}
+
+export interface PageVersionsTable {
+  id: Generated<string>;
+  page_slug: string;
+  content: ColumnType<unknown, string, never>;
+  note: Generated<string>;
+  created_by: string | null;
+  created_at: Timestamp;
+}
+
+export interface FaqsTable {
+  id: Generated<string>;
+  question: string;
+  answer: string;
+  position: Generated<number>;
+  published: Generated<boolean>;
+  created_at: CreatedAt;
+  updated_at: CreatedAt;
+}
+
 export interface Database {
+  projects: ProjectsTable;
+  project_images: ProjectImagesTable;
+  articles: ArticlesTable;
+  pages: PagesTable;
+  page_versions: PageVersionsTable;
+  faqs: FaqsTable;
   media: MediaTable;
   admin_users: AdminUsersTable;
   admin_sessions: AdminSessionsTable;

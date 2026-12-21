@@ -31,6 +31,8 @@ export type AdminUser = {
   role: AdminRole;
 };
 
+export type SessionUser = AdminUser & { mustChangePassword: boolean };
+
 export type RequestInfo = { ip: string | null; userAgent: string | null };
 
 export class AdminInputError extends Error {
@@ -490,7 +492,7 @@ export async function confirmTotpSetup(
 
 // ---------- Sesi ----------
 
-export type ActiveSession = { tokenHash: Buffer; user: AdminUser };
+export type ActiveSession = { tokenHash: Buffer; user: SessionUser };
 
 export async function validateSession(
   db: Db,
@@ -510,6 +512,7 @@ export async function validateSession(
       "u.role",
       "u.disabled_at",
       "u.totp_enabled_at",
+      "u.must_change_password",
     ])
     .where("s.token_hash", "=", tokenHash)
     .executeTakeFirst();
@@ -536,7 +539,13 @@ export async function validateSession(
   }
   return {
     tokenHash,
-    user: { id: row.id, email: row.email, name: row.name, role: row.role },
+    user: {
+      id: row.id,
+      email: row.email,
+      name: row.name,
+      role: row.role,
+      mustChangePassword: row.must_change_password,
+    },
   };
 }
 
@@ -606,6 +615,7 @@ export async function changePassword(
     .set({
       password_hash: await hashPassword(input.newPassword),
       password_changed_at: sql`now()`,
+      must_change_password: false,
     })
     .where("id", "=", input.session.user.id)
     .execute();

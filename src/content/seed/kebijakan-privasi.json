@@ -1,0 +1,909 @@
+{
+  "updatedLabel": "19 Desember 2026",
+  "doc": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Fourease menghargai kepercayaan Anda dan berkomitmen melindungi data pribadi yang Anda berikan kepada kami. Kebijakan Privasi ini menjelaskan bagaimana Fourease mengumpulkan, menggunakan, menyimpan, dan melindungi data pribadi Anda, serta hak-hak yang Anda miliki atas data tersebut. Kebijakan ini disusun dengan mengacu pada Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi. Ketentuan penggunaan situs dan layanan kami diatur dalam"
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "text",
+            "text": "Syarat & Ketentuan",
+            "marks": [
+              {
+                "type": "link",
+                "attrs": {
+                  "href": "/syarat-ketentuan"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "1. Ruang Lingkup"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Kebijakan ini berlaku untuk seluruh data pribadi yang kami peroleh melalui situs fourease.my.id, formulir konsultasi, serta komunikasi dengan kami melalui WhatsApp maupun email, termasuk selama pelaksanaan proyek bersama klien."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "2. Data yang Kami Kumpulkan"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Kami hanya mengumpulkan data yang Anda berikan secara sukarela, yang meliputi:"
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "a. Data identitas dan kontak"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Nama dan nama usaha"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Nomor WhatsApp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Alamat email"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "b. Data kebutuhan proyek"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Jenis layanan yang diminati"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Deskripsi kebutuhan dan isi pesan"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Perkiraan anggaran"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 3
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "c. Data teknis"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Untuk menjaga keamanan dan keandalan layanan, server kami mencatat informasi teknis terbatas seperti waktu akses dan catatan kesalahan sistem. Catatan ini diperbarui secara berkala dan tidak digunakan untuk membuat profil pengunjung."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "3. Tujuan Penggunaan Data"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Data Anda kami gunakan untuk:"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Menanggapi permintaan konsultasi dan pertanyaan Anda"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Memahami kebutuhan Anda serta menyusun usulan dan penawaran harga"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Melaksanakan proyek dan menjaga komunikasi selama kerja sama"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Menangani keluhan atau permintaan terkait data pribadi"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Memenuhi kewajiban hukum yang berlaku"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Kami tidak menggunakan data Anda untuk keperluan iklan dan tidak mengirimkan materi promosi tanpa persetujuan Anda."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "4. Dasar Pemrosesan"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Kami memproses data pribadi Anda berdasarkan persetujuan yang Anda berikan saat mengirim formulir atau menghubungi kami, serta untuk melaksanakan perjanjian kerja sama apabila Anda menjadi klien kami."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "5. Penggunaan Teknologi Kecerdasan Buatan"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Untuk mempercepat layanan, kami menggunakan sistem kecerdasan buatan (AI) internal yang membantu tim kami merangkum kebutuhan dan menyiapkan draf tanggapan. Dalam penggunaannya, kami menerapkan prinsip berikut:"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Nomor WhatsApp dan alamat email Anda tidak diproses oleh sistem AI."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Kami hanya menggunakan penyedia layanan AI yang tidak memakai data pelanggan untuk melatih model mereka."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Setiap tanggapan diperiksa dan dikirim oleh tim kami. Keputusan yang menyangkut Anda, termasuk penawaran harga, selalu diambil oleh manusia."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "6. Cookie dan Teknologi Pelacakan"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Situs kami saat ini tidak menggunakan cookie untuk iklan, analitik, maupun pelacakan pengunjung. Apabila kelak kami menggunakannya, kebijakan ini akan diperbarui terlebih dahulu."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "7. Pengungkapan kepada Pihak Ketiga"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Kami tidak menjual, menyewakan, atau memperdagangkan data pribadi Anda. Data hanya dapat diproses oleh pihak ketiga berikut, sebatas yang diperlukan untuk menjalankan layanan kami:"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Penyedia infrastruktur server dan penyimpanan data"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Penyedia layanan AI sebagaimana dijelaskan pada bagian 5"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Penyedia layanan email dan komunikasi"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Pihak berwenang, apabila diwajibkan oleh peraturan perundang-undangan"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Sebagian penyedia layanan tersebut dapat memproses data di luar wilayah Indonesia. Dalam hal ini, kami memastikan penyedia yang kami gunakan menerapkan standar pelindungan data yang memadai."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "8. Penyimpanan dan Keamanan Data"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Data pribadi Anda disimpan di server yang berlokasi di Indonesia. Kami menerapkan langkah-langkah pengamanan yang wajar, antara lain:"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Enkripsi data kontak sebelum disimpan"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Pencadangan data secara berkala dalam bentuk terenkripsi"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Pembatasan akses hanya bagi anggota tim yang memerlukan"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Pencatatan setiap perubahan status data"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Meskipun demikian, tidak ada metode penyimpanan atau transmisi elektronik yang sepenuhnya bebas risiko. Apabila terjadi kegagalan pelindungan data, kami akan memberitahukannya kepada Anda sesuai ketentuan yang berlaku."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "9. Masa Penyimpanan Data"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Data calon klien yang tidak berlanjut menjadi kerja sama akan dianonimkan paling lambat 12 bulan setelah komunikasi terakhir."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Data klien disimpan selama kerja sama dan masa dukungan berlangsung, serta selama diwajibkan oleh peraturan yang berlaku."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Data cadangan dihapus secara otomatis sesuai jadwal pencadangan, paling lama dalam 60 hari."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "10. Hak Anda"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Sesuai Undang-Undang Pelindungan Data Pribadi, Anda berhak untuk:"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Mendapatkan informasi tentang data pribadi Anda yang kami simpan"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Mengakses dan memperoleh salinan data pribadi Anda"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Memperbaiki atau memperbarui data yang tidak akurat"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Meminta penghapusan atau penganoniman data pribadi Anda"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Menarik kembali persetujuan pemrosesan data"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Mengajukan keberatan atau keluhan kepada otoritas yang berwenang"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Untuk menggunakan hak tersebut, silakan hubungi kami melalui "
+          },
+          {
+            "type": "text",
+            "text": "foureaseid@gmail.com",
+            "marks": [
+              {
+                "type": "link",
+                "attrs": {
+                  "href": "mailto:foureaseid@gmail.com"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ". Kami akan menanggapi permintaan Anda paling lambat 3 x 24 jam sejak permintaan diterima."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "11. Data Anak"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Layanan kami ditujukan bagi pelaku usaha dan tidak ditujukan bagi anak di bawah usia 18 tahun. Apabila kami mengetahui telah menerima data pribadi anak tanpa persetujuan orang tua atau wali, data tersebut akan segera kami hapus."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "12. Layanan Google"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Fourease menggunakan aplikasi internal \"Fourease Backup\" untuk menyimpan cadangan data terenkripsi di akun Google Drive milik Fourease. Aplikasi ini hanya dapat mengakses berkas yang dibuatnya sendiri, tidak digunakan oleh pengunjung situs, dan tidak mengakses akun Google milik pihak lain."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "13. Perubahan Kebijakan"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Kebijakan Privasi ini dapat diperbarui dari waktu ke waktu. Tanggal pembaruan terakhir tercantum di bagian atas halaman ini. Untuk perubahan yang bersifat penting, kami akan memberitahukannya kepada klien melalui email atau WhatsApp."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "14. Hubungi Kami"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Apabila Anda memiliki pertanyaan, keluhan, atau permintaan terkait data pribadi, silakan hubungi kami melalui "
+          },
+          {
+            "type": "text",
+            "text": "foureaseid@gmail.com",
+            "marks": [
+              {
+                "type": "link",
+                "attrs": {
+                  "href": "mailto:foureaseid@gmail.com"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "."
+          }
+        ]
+      }
+    ]
+  }
+}

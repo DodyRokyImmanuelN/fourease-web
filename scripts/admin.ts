@@ -4,6 +4,7 @@
  * Di server (di dalam container web, memakai DATABASE_URL dari .env):
  *   docker compose run --rm web node admin.mjs buat
  *   docker compose run --rm web node admin.mjs daftar
+ *   docker compose run --rm web node admin.mjs impor-portofolio
  *   docker compose run --rm web node admin.mjs reset-2fa email@contoh.com
  *   docker compose run --rm web node admin.mjs reset-password email@contoh.com
  *   docker compose run --rm web node admin.mjs nonaktifkan email@contoh.com
@@ -22,7 +23,12 @@ import {
   resetTwoFactor,
   revokeSessions,
 } from "../src/auth/service";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { saveProject } from "../src/content/projects";
+import { SEED_PROJECTS } from "../src/content/seed/portfolio";
 import { createDb, type Db } from "../src/db/create-db";
+import { mediaDir, saveMedia } from "../src/media/service";
 
 // Satu pembaca terminal untuk semua pertanyaan. Saat mengetik password,
 // layar tidak menampilkan apa pun.
@@ -124,6 +130,56 @@ async function setDisabled(db: Db, email: string, disabled: boolean) {
   console.log(`Akun ${target} ${disabled ? "dinonaktifkan" : "diaktifkan"}.`);
 }
 
+/** Pindahkan 2 proyek portofolio awal (beserta gambarnya) ke database. Aman diulang. */
+async function importPortfolio(db: Db) {
+  const publicDir = process.env.PUBLIC_DIR || path.resolve("public");
+  for (const [index, seed] of SEED_PROJECTS.entries()) {
+    const exists = await db
+      .selectFrom("projects")
+      .select("id")
+      .where("slug", "=", seed.slug)
+      .executeTakeFirst();
+    if (exists) {
+      console.log(`Lewati: ${seed.title} sudah ada.`);
+      continue;
+    }
+    const data = await readFile(
+      path.join(publicDir, "portofolio", seed.image.file),
+    );
+    const media = await saveMedia(db, mediaDir(), {
+      data,
+      originalName: seed.image.file,
+      alt: seed.image.alt,
+      userId: null,
+    });
+    await saveProject(db, {
+      userId: null,
+      data: {
+        title: seed.title,
+        slug: seed.slug,
+        summary: seed.summary,
+        category: seed.category,
+        industry: seed.industry,
+        projectType: seed.projectType,
+        year: seed.year ? String(seed.year) : "",
+        isConcept: false,
+        challenge: "",
+        solution: "",
+        features: seed.features.join("\n"),
+        coverMediaId: media.id,
+        galleryIds: [],
+        featured: true,
+        sortOrder: String(index + 1),
+        status: "published",
+      },
+    });
+    console.log(`Diimpor: ${seed.title}`);
+  }
+  console.log(
+    "Selesai. Lengkapi bagian Tantangan dan Solusi di /admin/portofolio supaya studi kasusnya lebih meyakinkan.",
+  );
+}
+
 async function main() {
   const [command, email] = process.argv.slice(2);
   const url = process.env.DATABASE_URL;
@@ -136,6 +192,9 @@ async function main() {
         break;
       case "daftar":
         await list(db);
+        break;
+      case "impor-portofolio":
+        await importPortfolio(db);
         break;
       case "reset-2fa":
         if (!email)
@@ -169,7 +228,7 @@ async function main() {
         break;
       default:
         console.log(
-          "Perintah: buat | daftar | reset-2fa <email> | reset-password <email> | nonaktifkan <email> | aktifkan <email>",
+          "Perintah: buat | daftar | impor-portofolio | reset-2fa <email> | reset-password <email> | nonaktifkan <email> | aktifkan <email>",
         );
         process.exitCode = command ? 1 : 0;
     }

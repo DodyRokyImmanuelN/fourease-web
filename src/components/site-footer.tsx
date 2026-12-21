@@ -17,7 +17,8 @@ const columns = [
   {
     title: "Fourease",
     links: [
-      { label: "Portofolio", href: "/#portofolio" },
+      { label: "Portofolio", href: "/portofolio" },
+      { label: "Artikel", href: "/artikel" },
       { label: "Proses Kerja", href: "/#proses" },
       { label: "Tentang", href: "/#tentang" },
       { label: "FAQ", href: "/#faq" },
