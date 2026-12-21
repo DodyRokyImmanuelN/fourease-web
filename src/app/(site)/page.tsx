@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  const { whatsappNumber, contactEmail } = getSiteConfig();
+  const { whatsappNumber, contactEmail, instagramUrl } = getSiteConfig();
 
   return (
     <main>
@@ -30,7 +30,8 @@ export default function Home() {
           "@type": "ProfessionalService",
           name: SITE_NAME,
           url: `${SITE_URL}/`,
-          logo: `${SITE_URL}/icon.svg`,
+          logo: `${SITE_URL}/logo.png`,
+          image: `${SITE_URL}/opengraph-image.png`,
           description:
             "Software house di Pekanbaru yang membuat website, aplikasi, dan sistem internal untuk UMKM dan usaha menengah.",
           email: contactEmail,
@@ -42,6 +43,7 @@ export default function Home() {
             addressRegion: "Riau",
             addressCountry: "ID",
           },
+          ...(instagramUrl ? { sameAs: [instagramUrl] } : {}),
         }}
       />
       <Hero />

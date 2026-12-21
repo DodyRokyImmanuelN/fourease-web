@@ -36,7 +36,7 @@ export function Portfolio({
               className={`flex flex-col items-center gap-10 lg:gap-18 ${index % 2 === 1 ? "lg:flex-row-reverse" : "lg:flex-row"}`}
             >
               <Reveal className="reveal-wipe w-full lg:w-[58%]">
-                <div className="border-line overflow-hidden rounded-2xl border shadow-[0_20px_48px_rgba(11,61,42,0.10)]">
+                <div className="border-line overflow-hidden rounded-2xl border shadow-[0_20px_48px_rgba(28,61,18,0.10)]">
                   {project.cover ? (
                     <Image
                       src={project.cover.url}

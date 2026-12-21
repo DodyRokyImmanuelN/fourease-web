@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Highlight } from "@/components/highlight";
 import { JsonLd } from "@/components/json-ld";
 import { MarkO } from "@/components/mark-o";
-import { ringPaths } from "@/lib/brand";
+import { cloverLeaves } from "@/lib/brand";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const PAGE_PATH = "/layanan/sistem-internal";
@@ -169,14 +169,14 @@ export default function SistemInternalPage() {
             <div className="relative">
               <svg
                 aria-hidden="true"
-                viewBox="0 0 28 28"
+                viewBox="0 0 100 100"
                 className="anim-bloom absolute -top-[90px] -right-[110px] size-[480px]"
               >
-                {ringPaths.map((d, i) => (
-                  <path key={d} d={d} fill={i === 0 ? "#cfe5d6" : "#e1eee5"} />
+                {cloverLeaves.map((d, i) => (
+                  <path key={d} d={d} fill={i === 0 ? "#d4eac6" : "#e5f1dd"} />
                 ))}
               </svg>
-              <div className="anim-rise border-line relative overflow-hidden rounded-[14px] border shadow-[0_28px_64px_rgba(11,61,42,0.16)]">
+              <div className="anim-rise border-line relative overflow-hidden rounded-[14px] border shadow-[0_28px_64px_rgba(28,61,18,0.16)]">
                 <Image
                   src="/portofolio/erp-gudang.webp"
                   alt="Contoh dashboard sistem gudang dengan stok per gudang, produksi, pembelian, dan laporan keuangan"
@@ -243,7 +243,7 @@ export default function SistemInternalPage() {
         <div className="mx-auto max-w-[1200px]">
           <h2 className={h2Class}>Contoh proyek</h2>
           <div className="mt-10 flex flex-col items-center gap-10 lg:flex-row lg:gap-18">
-            <div className="border-line w-full overflow-hidden rounded-2xl border bg-white shadow-[0_20px_48px_rgba(11,61,42,0.10)] lg:w-[58%]">
+            <div className="border-line w-full overflow-hidden rounded-2xl border bg-white shadow-[0_20px_48px_rgba(28,61,18,0.10)] lg:w-[58%]">
               <Image
                 src="/portofolio/kasir-apotek.webp"
                 alt="Tampilan halaman kasir apotek dengan daftar obat, keranjang belanja, dan pembayaran QRIS"
@@ -276,23 +276,23 @@ export default function SistemInternalPage() {
       <section className="bg-brand-dark relative overflow-hidden px-6 py-24 text-white md:px-8 md:py-26">
         <svg
           aria-hidden="true"
-          viewBox="0 0 28 28"
+          viewBox="0 0 100 100"
           className="absolute -top-45 -right-35 size-[560px]"
         >
-          {ringPaths.map((d) => (
+          {cloverLeaves.map((d) => (
             <path
               key={d}
               d={d}
               fill="none"
-              stroke="#1e6b4d"
-              strokeWidth="0.3"
+              stroke="#27511a"
+              strokeWidth="0.8"
             />
           ))}
         </svg>
         <div className="relative mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-7">
           <div className="max-w-[560px]">
             <h2 className={h2Class}>Ceritakan alur kerja usaha Anda</h2>
-            <p className="mt-3 text-[#bfcbc3]">
+            <p className="mt-3 text-[#c3d1bd]">
               Kami bantu memilih modul yang paling dibutuhkan untuk tahap
               pertama. Admin kami membalas paling lambat 1x24 jam di hari kerja.
             </p>

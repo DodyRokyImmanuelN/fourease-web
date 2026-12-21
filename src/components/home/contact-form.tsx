@@ -8,7 +8,7 @@ import { submitConsultation } from "@/server/actions/submit-consultation";
 const initialState: ConsultationState = { status: "idle" };
 
 const inputClass =
-  "h-12 rounded-lg border border-[#cbd4ce] bg-white px-3.5 font-normal focus:border-brand focus:outline-2 focus:outline-brand/30 aria-invalid:border-red-700";
+  "h-12 rounded-lg border border-[#ccd6c7] bg-white px-3.5 font-normal focus:border-brand focus:outline-2 focus:outline-brand/30 aria-invalid:border-red-700";
 
 function FieldError({
   name,
@@ -140,7 +140,7 @@ export function ContactForm() {
             rows={5}
             defaultValue={values?.cerita}
             placeholder="Contoh: stok di gudang sering tidak sesuai dengan catatan kasir."
-            className="focus:border-brand focus:outline-brand/30 rounded-lg border border-[#cbd4ce] px-3.5 py-3 font-normal focus:outline-2 aria-invalid:border-red-700"
+            className="focus:border-brand focus:outline-brand/30 rounded-lg border border-[#ccd6c7] px-3.5 py-3 font-normal focus:outline-2 aria-invalid:border-red-700"
           />
         </label>
         <FieldError name="cerita" errors={errors} />

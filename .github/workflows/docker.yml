@@ -48,6 +48,7 @@ jobs:
             CONTACT_WHATSAPP_NUMBER=${{ vars.CONTACT_WHATSAPP_NUMBER || '6281234567890' }}
             CONTACT_EMAIL=${{ vars.CONTACT_EMAIL || 'halo@example.com' }}
             NOTIFY_EMAILS=${{ vars.NOTIFY_EMAILS || 'tim@example.com' }}
+            INSTAGRAM_URL=${{ vars.INSTAGRAM_URL || '' }}
 
   deploy:
     needs: image

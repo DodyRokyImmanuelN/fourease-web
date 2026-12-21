@@ -51,7 +51,7 @@ export function Services() {
             <h3 className="text-[34px] leading-[1.15] font-bold tracking-[-0.025em]">
               Sistem Internal
             </h3>
-            <p className="max-w-[520px] text-[#bfcbc3]">
+            <p className="max-w-[520px] text-[#c3d1bd]">
               Sistem untuk mengelola operasional harian dalam satu tempat,
               dibuat mengikuti alur kerja tim Anda.
             </p>

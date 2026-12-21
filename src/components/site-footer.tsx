@@ -33,7 +33,7 @@ async function getCurrentYear() {
 }
 
 export async function SiteFooter() {
-  const { whatsappNumber, contactEmail } = getSiteConfig();
+  const { whatsappNumber, contactEmail, instagramUrl } = getSiteConfig();
   const whatsappUrl = buildWhatsAppUrl(
     whatsappNumber,
     "Halo Fourease, saya ingin konsultasi.",
@@ -41,7 +41,7 @@ export async function SiteFooter() {
   const year = await getCurrentYear();
 
   return (
-    <footer className="bg-brand-dark overflow-hidden px-6 pt-20 text-[#bfcbc3] md:px-8">
+    <footer className="bg-brand-dark overflow-hidden px-6 pt-20 text-[#c3d1bd] md:px-8">
       <div className="mx-auto max-w-[1200px]">
         <div className="flex flex-wrap justify-between gap-x-16 gap-y-12">
           <div className="max-w-[340px] flex-[1_1_280px]">
@@ -92,6 +92,18 @@ export async function SiteFooter() {
                     {contactEmail}
                   </a>
                 </li>
+                {instagramUrl && (
+                  <li>
+                    <a
+                      href={instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="transition-colors hover:text-white"
+                    >
+                      Instagram
+                    </a>
+                  </li>
+                )}
                 <li>Pekanbaru, Riau</li>
               </ul>
             </div>

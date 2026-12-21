@@ -56,7 +56,7 @@ export function Process() {
             {steps.map((step, index) => (
               <li
                 key={step.title}
-                className="relative border-t-2 border-[#bfd7c8] pt-6 pr-8"
+                className="relative border-t-2 border-[#c5dcb8] pt-6 pr-8"
               >
                 <span
                   aria-hidden="true"
