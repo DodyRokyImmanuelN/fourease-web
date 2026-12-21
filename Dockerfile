@@ -25,11 +25,13 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
 
-# Skrip migrasi database dibundel jadi satu file, supaya bisa dijalankan
-# di image akhir tanpa node_modules: node migrate.mjs
-RUN npx esbuild scripts/db-migrate.ts --bundle --platform=node --format=esm \
-    --target=node22 --external:pg-native --outfile=dist/migrate.mjs \
-    "--banner:js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
+# Skrip migrasi dan alat admin dibundel jadi satu file masing-masing, supaya bisa
+# dijalankan di image akhir tanpa node_modules: node migrate.mjs, node admin.mjs
+RUN BANNER="import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" && \
+    npx esbuild scripts/db-migrate.ts --bundle --platform=node --format=esm \
+      --target=node22 --external:pg-native --outfile=dist/migrate.mjs "--banner:js=$BANNER" && \
+    npx esbuild scripts/admin.ts --bundle --platform=node --format=esm \
+      --target=node22 --external:pg-native --outfile=dist/admin.mjs "--banner:js=$BANNER"
 
 # Tahap 3: image akhir yang dijalankan di server
 FROM node:26-alpine AS runner
@@ -44,7 +46,7 @@ RUN addgroup -S -g 1001 nodejs && adduser -S -u 1001 -G nodejs nextjs
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-COPY --from=builder --chown=nextjs:nodejs /app/dist/migrate.mjs ./migrate.mjs
+COPY --from=builder --chown=nextjs:nodejs /app/dist/migrate.mjs /app/dist/admin.mjs ./
 
 USER nextjs
 EXPOSE 3000

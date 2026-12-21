@@ -1,5 +1,6 @@
 import type { Migration } from "kysely/migration";
 import * as m0001 from "./0001_init";
+import * as m0002 from "./0002_admin_auth";
 
 /**
  * Daftar migrasi, urut berdasarkan nama. Ditulis manual (bukan dibaca dari folder)
@@ -7,4 +8,5 @@ import * as m0001 from "./0001_init";
  */
 export const migrations: Record<string, Migration> = {
   "0001_init": m0001,
+  "0002_admin_auth": m0002,
 };

@@ -37,6 +37,31 @@ Migrasi baru dibuat sebagai file baru di `src/db/migrations/` lalu didaftarkan d
 Di server (`/opt/fourease`): `web-db-bootstrap.sh` sekali di awal, lalu migrasi
 dijalankan otomatis oleh `deploy.sh` setiap deploy (manual: `./web-migrate.sh`).
 
+## Admin panel (`/admin`)
+
+Login memakai email + password + 2FA (aplikasi authenticator), wajib untuk semua akun.
+Tidak ada halaman daftar: akun dibuat dari terminal.
+
+Di laptop (setelah `npm run db:dev` jalan dan `.env.local` berisi `ADMIN_ENCRYPTION_KEY`):
+
+```bash
+npm run admin -- buat        # buat akun admin
+npm run admin -- daftar      # lihat semua akun
+```
+
+Di server (`/opt/fourease`):
+
+```bash
+docker compose run --rm web node admin.mjs buat
+docker compose run --rm web node admin.mjs daftar
+docker compose run --rm web node admin.mjs reset-2fa email@contoh.com      # HP hilang & kode cadangan hilang
+docker compose run --rm web node admin.mjs reset-password email@contoh.com
+docker compose run --rm web node admin.mjs nonaktifkan email@contoh.com
+```
+
+`ADMIN_ENCRYPTION_KEY` mengenkripsi rahasia 2FA. Jangan diganti setelah dipakai:
+semua 2FA admin harus diaktifkan ulang (lewat `reset-2fa`).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
