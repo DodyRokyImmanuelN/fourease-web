@@ -2,7 +2,8 @@
 # Backup harian database Postgres Fourease.
 #
 # Alur:
-#   1. pg_dump database "fourease" (agent), "fourease_web" (website), dan daftar user (roles)
+#   1. pg_dump database "fourease" (agent), "fourease_web" (website), daftar user (roles),
+#      dan arsip gambar unggahan admin (volume fourease_web_media)
 #   2. UJI PEMULIHAN: dump dipulihkan ke container Postgres sementara, lalu dicek isinya
 #   3. Enkripsi dengan age (server hanya punya kunci publik, tidak bisa membuka backup)
 #   4. Upload ke Google Drive lewat rclone, lalu checksum dicek ulang
@@ -37,7 +38,7 @@ ping_hc() {
 
 cleanup() {
   docker rm -f "$TEST_CONTAINER" >/dev/null 2>&1 || true
-  rm -f "$WORK/$NAME.dump" "$WORK/$NAME.web.dump" "$WORK/$NAME.roles.sql"
+  rm -f "$WORK/$NAME.dump" "$WORK/$NAME.web.dump" "$WORK/$NAME.roles.sql" "$WORK/$NAME.media.tar.gz"
 }
 
 on_error() {
@@ -71,6 +72,19 @@ if [[ "$(compose exec -T db psql -U postgres -At -c "select 1 from pg_database w
     >"$WORK/$NAME.web.dump"
   [[ -s "$WORK/$NAME.web.dump" ]] || { log "Dump website kosong"; exit 1; }
   log "Ukuran dump website: $(du -h "$WORK/$NAME.web.dump" | cut -f1)"
+fi
+
+# Gambar unggahan admin. Dibaca lewat container sementara (image postgres yang sudah
+# ada di server), karena folder volume Docker hanya bisa dibaca root.
+HAS_MEDIA=0
+MEDIA_FILES=0
+if docker volume inspect fourease_web_media >/dev/null 2>&1; then
+  HAS_MEDIA=1
+  docker run --rm --network none -v fourease_web_media:/media:ro postgres:18-alpine \
+    tar czf - -C /media . >"$WORK/$NAME.media.tar.gz"
+  # Uji arsip bisa dibaca dan hitung jumlah gambar di dalamnya.
+  MEDIA_FILES=$(tar tzf "$WORK/$NAME.media.tar.gz" | grep -c '\.webp$' || true)
+  log "Arsip gambar: $MEDIA_FILES file, $(du -h "$WORK/$NAME.media.tar.gz" | cut -f1)"
 fi
 
 # ---------- 2. Uji pemulihan ----------
@@ -136,7 +150,10 @@ age -R "$RECIPIENTS" -o "$WORK/$NAME.roles.sql.age" "$WORK/$NAME.roles.sql"
 if (( HAS_WEB == 1 )); then
   age -R "$RECIPIENTS" -o "$WORK/$NAME.web.dump.age" "$WORK/$NAME.web.dump"
 fi
-rm -f "$WORK/$NAME.dump" "$WORK/$NAME.web.dump" "$WORK/$NAME.roles.sql"
+if (( HAS_MEDIA == 1 )); then
+  age -R "$RECIPIENTS" -o "$WORK/$NAME.media.tar.gz.age" "$WORK/$NAME.media.tar.gz"
+fi
+rm -f "$WORK/$NAME.dump" "$WORK/$NAME.web.dump" "$WORK/$NAME.roles.sql" "$WORK/$NAME.media.tar.gz"
 
 # ---------- 4. Upload dan cek ----------
 # Pastikan folder tujuan ada (folder weekly baru terisi hari Minggu).
@@ -163,9 +180,10 @@ local_dumps=("$WORK"/fourease_*[0-9].dump.age)
 shopt -u nullglob
 if (( ${#local_dumps[@]} > LOCAL_KEEP )); then
   for f in "${local_dumps[@]:0:${#local_dumps[@]}-LOCAL_KEEP}"; do
-    rm -f "$f" "${f%.dump.age}.roles.sql.age" "${f%.dump.age}.web.dump.age"
+    rm -f "$f" "${f%.dump.age}.roles.sql.age" "${f%.dump.age}.web.dump.age" \
+      "${f%.dump.age}.media.tar.gz.age"
   done
 fi
 
 log "SELESAI: $NAME"
-ping_hc "" "OK $NAME: $TABLES tabel, migrasi $MIGRATION, $TASKS task, $LEADS lead, website $WEB_MIGRATION"
+ping_hc "" "OK $NAME: $TABLES tabel, migrasi $MIGRATION, $TASKS task, $LEADS lead, website $WEB_MIGRATION, $MEDIA_FILES gambar"

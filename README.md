@@ -59,6 +59,10 @@ docker compose run --rm web node admin.mjs reset-password email@contoh.com
 docker compose run --rm web node admin.mjs nonaktifkan email@contoh.com
 ```
 
+Gambar yang diunggah di `/admin/media` diubah ke WebP (maksimal 2400 px, tanpa EXIF/GPS),
+disimpan di `MEDIA_DIR` (laptop: `.local-media/`, server: volume `fourease_web_media`),
+dan disajikan di `/media/<nama-file>.webp`. Volume ini ikut backup harian.
+
 `ADMIN_ENCRYPTION_KEY` mengenkripsi rahasia 2FA. Jangan diganti setelah dipakai:
 semua 2FA admin harus diaktifkan ulang (lewat `reset-2fa`).
 

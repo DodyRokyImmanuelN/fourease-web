@@ -43,6 +43,11 @@ ENV NODE_ENV=production \
 
 RUN addgroup -S -g 1001 nodejs && adduser -S -u 1001 -G nodejs nextjs
 
+# Folder gambar unggahan admin. Di server dipasang volume Docker di sini; volume baru
+# otomatis mewarisi pemilik folder ini, jadi website bisa menulis ke dalamnya.
+ENV MEDIA_DIR=/app/media
+RUN mkdir -p /app/media && chown nextjs:nodejs /app/media
+
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static

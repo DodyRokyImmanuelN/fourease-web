@@ -14,7 +14,10 @@ services:
     networks:
       - default
       - backend
-    # Naik dari 512m: nanti ada olah gambar saat upload di admin.
+    # Gambar yang diunggah di admin (portofolio, artikel). Ikut backup harian.
+    volumes:
+      - web_media:/app/media
+    # Naik dari 512m: ada olah gambar saat upload di admin.
     mem_limit: 768m
     logging:
       driver: json-file
@@ -124,3 +127,4 @@ volumes:
   caddy_data:
   caddy_config:
   pg_data:
+  web_media:
