@@ -6,11 +6,16 @@ services:
     image: ghcr.io/dodyrokyimmanueln/fourease-web:latest
     restart: unless-stopped
     env_file: .env
-    # default: dijangkau Caddy. backend: mengirim formulir ke container agents.
+    # Database website (fourease_web) ada di container db. Lihat web-db-bootstrap.sh.
+    depends_on:
+      db:
+        condition: service_healthy
+    # default: dijangkau Caddy. backend: database dan formulir ke container agents.
     networks:
       - default
       - backend
-    mem_limit: 512m
+    # Naik dari 512m: nanti ada olah gambar saat upload di admin.
+    mem_limit: 768m
     logging:
       driver: json-file
       options:
@@ -36,7 +41,8 @@ services:
         max-size: 10m
         max-file: "3"
 
-  # Database untuk AI agent (fourease-agents). Website tidak memakainya.
+  # Database: "fourease" untuk AI agent, "fourease_web" untuk website (admin, portofolio, artikel).
+  # Masing-masing punya user sendiri dan tidak bisa saling membaca.
   db:
     image: postgres:18-alpine
     restart: unless-stopped
