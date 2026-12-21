@@ -20,6 +20,10 @@ const initial: MediaActionState = {};
 
 export function MediaCard({ item }: { item: MediaCardData }) {
   const [state, action, pending] = useActionState(updateAltAction, initial);
+  const [deleteState, deleteAction] = useActionState(
+    deleteMediaAction,
+    initial,
+  );
   const [copied, setCopied] = useState(false);
   return (
     <li className="border-line overflow-hidden rounded-xl border bg-white">
@@ -89,7 +93,7 @@ export function MediaCard({ item }: { item: MediaCardData }) {
             {copied ? "URL tersalin" : "Salin URL"}
           </button>
           <form
-            action={deleteMediaAction}
+            action={deleteAction}
             onSubmit={(event) => {
               if (!window.confirm("Hapus gambar ini? Tidak bisa dibatalkan."))
                 event.preventDefault();
@@ -104,6 +108,11 @@ export function MediaCard({ item }: { item: MediaCardData }) {
             </button>
           </form>
         </div>
+        {deleteState.error ? (
+          <p role="alert" className="text-red-700">
+            {deleteState.error}
+          </p>
+        ) : null}
       </div>
     </li>
   );

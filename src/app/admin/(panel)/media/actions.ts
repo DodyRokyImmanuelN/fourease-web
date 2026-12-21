@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { MediaInputError } from "@/media/process";
-import { deleteMedia, mediaDir, updateMediaAlt } from "@/media/service";
+import {
+  deleteMedia,
+  listMedia,
+  mediaDir,
+  updateMediaAlt,
+} from "@/media/service";
 import { requestInfo, requireSession } from "@/server/auth/session";
 import { getDb } from "@/server/db";
 
@@ -34,12 +39,55 @@ export async function updateAltAction(
   return { success: "Tersimpan" };
 }
 
-export async function deleteMediaAction(formData: FormData): Promise<void> {
+export async function deleteMediaAction(
+  _prev: MediaActionState,
+  formData: FormData,
+): Promise<MediaActionState> {
   const session = await requireSession();
-  await deleteMedia(getDb(), mediaDir(), {
+  const result = await deleteMedia(getDb(), mediaDir(), {
     id: text(formData, "id"),
     userId: session.user.id,
     ip: (await requestInfo()).ip,
   });
+  if (result.kind === "in_use") {
+    return {
+      error: `Masih dipakai di: ${result.usedBy.join(", ")}. Ganti gambarnya di sana dulu.`,
+    };
+  }
   revalidatePath("/admin/media");
+  return { success: "Terhapus" };
+}
+
+export type PickerItem = {
+  id: string;
+  url: string;
+  alt: string;
+  width: number;
+  height: number;
+  originalName: string;
+};
+
+/** Daftar gambar untuk pemilih gambar di form portofolio dan artikel. */
+export async function pickerMediaAction(page: number): Promise<{
+  items: PickerItem[];
+  hasMore: boolean;
+}> {
+  await requireSession();
+  const limit = 30;
+  const safePage = Math.max(1, Math.floor(page) || 1);
+  const { items, total } = await listMedia(getDb(), {
+    limit,
+    offset: (safePage - 1) * limit,
+  });
+  return {
+    items: items.map((item) => ({
+      id: item.id,
+      url: item.url,
+      alt: item.alt,
+      width: item.width,
+      height: item.height,
+      originalName: item.originalName,
+    })),
+    hasMore: safePage * limit < total,
+  };
 }

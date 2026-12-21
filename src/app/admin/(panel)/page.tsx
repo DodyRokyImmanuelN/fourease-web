@@ -6,21 +6,50 @@ import { getDb } from "@/server/db";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-const upcoming = [
-  {
-    title: "Portofolio",
-    text: "Tambah dan atur proyek yang tampil di website.",
-  },
-  { title: "Artikel", text: "Tulis postingan dengan editor visual." },
-  {
-    title: "Halaman & FAQ",
-    text: "Kebijakan Privasi, Syarat & Ketentuan, dan FAQ.",
-  },
-];
-
 export default async function DashboardPage() {
   const { user } = await requireSession();
-  const codesLeft = await remainingRecoveryCodes(getDb(), user.id);
+  const db = getDb();
+  const codesLeft = await remainingRecoveryCodes(db, user.id);
+  const count = async (
+    table: "projects" | "articles" | "media" | "faqs",
+    published?: boolean,
+  ) => {
+    let query = db
+      .selectFrom(table)
+      .select((eb) => eb.fn.countAll<string>().as("n"));
+    if (
+      published !== undefined &&
+      (table === "projects" || table === "articles")
+    )
+      query = query.where("status", "=", published ? "published" : "draft");
+    return Number((await query.executeTakeFirstOrThrow()).n);
+  };
+  const stats = [
+    {
+      href: "/admin/portofolio",
+      label: "Portofolio terbit",
+      value: await count("projects", true),
+      extra: `${await count("projects", false)} draf`,
+    },
+    {
+      href: "/admin/artikel",
+      label: "Artikel terbit",
+      value: await count("articles", true),
+      extra: `${await count("articles", false)} draf`,
+    },
+    {
+      href: "/admin/faq",
+      label: "FAQ",
+      value: await count("faqs"),
+      extra: "pertanyaan",
+    },
+    {
+      href: "/admin/media",
+      label: "Gambar",
+      value: await count("media"),
+      extra: "di Media",
+    },
+  ];
   return (
     <div className="space-y-8">
       <div>
@@ -52,19 +81,41 @@ export default async function DashboardPage() {
         </div>
       ) : null}
 
-      <section>
-        <h2 className="text-[18px] font-bold">Segera hadir</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          {upcoming.map((item) => (
-            <div
-              key={item.title}
-              className="border-line rounded-xl border bg-white p-5"
-            >
-              <p className="font-semibold">{item.title}</p>
-              <p className="text-muted mt-1 text-[14px]">{item.text}</p>
-            </div>
-          ))}
-        </div>
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <Link
+            key={stat.label}
+            href={stat.href}
+            className="border-line hover:border-brand rounded-xl border bg-white p-5 transition-colors"
+          >
+            <p className="text-muted text-[14px]">{stat.label}</p>
+            <p className="mt-1 text-[32px] font-bold">{stat.value}</p>
+            <p className="text-muted text-[13px]">{stat.extra}</p>
+          </Link>
+        ))}
+      </section>
+
+      <section className="flex flex-wrap gap-3">
+        <Link
+          href="/admin/portofolio/baru"
+          className="bg-brand hover:bg-brand-dark rounded-lg px-5 py-3 font-semibold text-white"
+        >
+          + Tambah portofolio
+        </Link>
+        <Link
+          href="/admin/artikel/baru"
+          className="border-line hover:bg-sage rounded-lg border bg-white px-5 py-3 font-semibold"
+        >
+          + Tulis artikel
+        </Link>
+        <a
+          href="/"
+          target="_blank"
+          rel="noreferrer"
+          className="border-line hover:bg-sage rounded-lg border bg-white px-5 py-3 font-semibold"
+        >
+          Buka website ↗
+        </a>
       </section>
     </div>
   );

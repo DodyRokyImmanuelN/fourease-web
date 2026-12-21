@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   changePassword,
@@ -31,7 +32,7 @@ export async function logoutAction(): Promise<void> {
 }
 
 export async function regenerateCodesAction(): Promise<{ codes: string[] }> {
-  const session = await requireSession();
+  const session = await requireSession({ allowPasswordChange: true });
   const { ip } = await requestInfo();
   const codes = await regenerateRecoveryCodes(getDb(), {
     userId: session.user.id,
@@ -44,7 +45,7 @@ export async function changePasswordAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const session = await requireSession();
+  const session = await requireSession({ allowPasswordChange: true });
   const newPassword = text(formData, "newPassword");
   if (newPassword !== text(formData, "confirmPassword")) {
     return { error: "Konfirmasi password baru tidak sama." };
@@ -58,6 +59,7 @@ export async function changePasswordAction(
   if (result.kind === "wrong_password")
     return { error: "Password sekarang salah." };
   if (result.kind === "weak") return { error: result.message };
+  revalidatePath("/admin", "layout");
   return {
     success:
       "Password berhasil diganti. Perangkat lain yang sedang login sudah dikeluarkan.",
@@ -65,7 +67,7 @@ export async function changePasswordAction(
 }
 
 export async function revokeOthersAction(): Promise<ActionState> {
-  const session = await requireSession();
+  const session = await requireSession({ allowPasswordChange: true });
   const db = getDb();
   const count = await revokeSessions(db, session.user.id, session.tokenHash);
   await audit(db, {

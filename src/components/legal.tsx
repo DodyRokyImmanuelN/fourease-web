@@ -1,19 +1,16 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { RichContent } from "@/components/rich-content";
+import type { LegalSlug } from "@/content/pages";
+import { formatDate, getLegalPage } from "@/server/public-content";
 
-/** Komponen bersama untuk halaman Kebijakan Privasi dan Syarat & Ketentuan. */
-
-export function LegalPage({
-  title,
-  lastUpdated,
-  intro,
-  children,
-}: {
-  title: string;
-  lastUpdated: string;
-  intro: ReactNode;
-  children: ReactNode;
-}) {
+/**
+ * Halaman Kebijakan Privasi dan Syarat & Ketentuan. Isinya diambil dari versi
+ * terbaru di database (diedit di admin), dengan tanggal versi sebagai
+ * "Terakhir diperbarui".
+ */
+export function LegalPage({ slug, title }: { slug: LegalSlug; title: string }) {
   return (
     <main className="px-6 pt-12 pb-24 md:px-8 md:pt-16">
       <article className="mx-auto max-w-[760px]">
@@ -34,72 +31,23 @@ export function LegalPage({
         <h1 className="text-[clamp(36px,3.8vw,50px)] leading-[1.1] font-bold tracking-[-0.03em]">
           {title}
         </h1>
-        <p className="text-muted mt-3 text-sm">
-          Terakhir diperbarui: {lastUpdated}
-        </p>
-
-        <div className="text-muted mt-8 leading-relaxed">{intro}</div>
-
-        {children}
+        <Suspense fallback={<div className="min-h-[60vh]" />}>
+          <LegalBody slug={slug} />
+        </Suspense>
       </article>
     </main>
   );
 }
 
-export function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
+async function LegalBody({ slug }: { slug: LegalSlug }) {
+  await connection();
+  const page = await getLegalPage(slug);
   return (
-    <section className="mt-12">
-      <h2 className="text-[clamp(22px,2.2vw,28px)] leading-[1.25] font-bold tracking-[-0.02em]">
-        {title}
-      </h2>
-      <div className="text-muted mt-4 flex flex-col gap-4 leading-relaxed">
-        {children}
-      </div>
-    </section>
-  );
-}
-
-export function List({ items }: { items: ReactNode[] }) {
-  return (
-    <ul className="flex list-disc flex-col gap-2 pl-5">
-      {items.map((item, index) => (
-        <li key={index}>{item}</li>
-      ))}
-    </ul>
-  );
-}
-
-export function SubTitle({ children }: { children: ReactNode }) {
-  return <h3 className="text-ink font-semibold">{children}</h3>;
-}
-
-export function EmailLink({ email }: { email: string }) {
-  return (
-    <a
-      href={`mailto:${email}`}
-      className="text-brand font-semibold hover:underline"
-    >
-      {email}
-    </a>
-  );
-}
-
-export function TextLink({
-  href,
-  children,
-}: {
-  href: string;
-  children: ReactNode;
-}) {
-  return (
-    <Link href={href} className="text-brand font-semibold hover:underline">
-      {children}
-    </Link>
+    <>
+      <p className="text-muted mt-3 text-sm">
+        Terakhir diperbarui: {formatDate(page.updatedAt)}
+      </p>
+      <RichContent doc={page.content} variant="legal" className="mt-4" />
+    </>
   );
 }

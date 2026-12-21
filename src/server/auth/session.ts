@@ -94,12 +94,19 @@ export const currentSession = cache(async (): Promise<ActiveSession | null> => {
  * Wajib dipanggil di setiap halaman DAN setiap server action admin.
  * Layout saja tidak cukup: server action bisa dipanggil langsung tanpa membuka halaman.
  */
-export async function requireSession(): Promise<ActiveSession> {
+export async function requireSession(
+  options: { allowPasswordChange?: boolean } = {},
+): Promise<ActiveSession> {
   const session = await currentSession();
   if (!session) redirect("/admin/login");
+  // Akun dengan password sementara wajib menggantinya dulu sebelum memakai panel.
+  if (session.user.mustChangePassword && !options.allowPasswordChange) {
+    redirect("/admin/akun?wajib=1");
+  }
   return session;
 }
 
+/** Hanya untuk peran admin (kelola pengguna, log, halaman legal). */
 export async function requireAdminRole(): Promise<ActiveSession> {
   const session = await requireSession();
   if (session.user.role !== "admin") redirect("/admin");

@@ -4,6 +4,7 @@ import path from "node:path";
 import { audit } from "@/auth/service";
 import type { Db } from "@/db/create-db";
 import { MediaInputError, processImage } from "./process";
+import { mediaUsage } from "./usage";
 
 export const FILE_NAME_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/;
@@ -185,17 +186,38 @@ export async function updateMediaAlt(
   return true;
 }
 
+export type DeleteMediaResult =
+  | { kind: "deleted" }
+  | { kind: "not_found" }
+  | { kind: "in_use"; usedBy: string[] };
+
 export async function deleteMedia(
   db: Db,
   dir: string,
   input: { id: string; userId: string; ip?: string | null },
-): Promise<boolean> {
-  const deleted = await db
-    .deleteFrom("media")
-    .where("id", "=", input.id)
-    .returning("file_name")
-    .executeTakeFirst();
-  if (!deleted) return false;
+): Promise<DeleteMediaResult> {
+  if (!/^[0-9a-f-]{36}$/.test(input.id)) return { kind: "not_found" };
+  const usedBy = await mediaUsage(db, input.id);
+  if (usedBy.length > 0) return { kind: "in_use", usedBy };
+  let deleted: { file_name: string } | undefined;
+  try {
+    deleted = await db
+      .deleteFrom("media")
+      .where("id", "=", input.id)
+      .returning("file_name")
+      .executeTakeFirst();
+  } catch (error) {
+    // Dipakai sejak pengecekan di atas (FK RESTRICT menolak penghapusan).
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      (error as { code?: string }).code === "23503"
+    ) {
+      return { kind: "in_use", usedBy: await mediaUsage(db, input.id) };
+    }
+    throw error;
+  }
+  if (!deleted) return { kind: "not_found" };
   // Baris dihapus dulu, baru filenya. Kalau penghapusan file gagal, yang tersisa
   // hanya file yatim di disk (tidak tampil di mana pun), bukan data yang rusak.
   await rm(mediaPath(dir, deleted.file_name), { force: true });
@@ -205,7 +227,7 @@ export async function deleteMedia(
     target: deleted.file_name,
     ip: input.ip ?? null,
   });
-  return true;
+  return { kind: "deleted" };
 }
 
 export function formatBytes(bytes: number): string {
