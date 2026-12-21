@@ -20,6 +20,23 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Database (admin, portofolio, artikel)
+
+Website memakai database Postgres `fourease_web` (schema `web`) dengan dua user:
+`web_owner` (hanya untuk migrasi) dan `web_app` (dipakai website saat berjalan).
+
+Di laptop:
+
+1. Terminal 1: `npm run db:dev` (Postgres lokal di port 5433, biarkan terbuka).
+2. Salin dua baris `DATABASE_URL` dan `DATABASE_OWNER_URL` yang ditampilkan ke `.env.local`.
+3. Terminal 2: `npm run dev`. Cek `http://localhost:3000/api/health`.
+
+Migrasi baru dibuat sebagai file baru di `src/db/migrations/` lalu didaftarkan di
+`src/db/migrations/index.ts`. Migrasi yang sudah jalan di server tidak boleh diedit.
+
+Di server (`/opt/fourease`): `web-db-bootstrap.sh` sekali di awal, lalu migrasi
+dijalankan otomatis oleh `deploy.sh` setiap deploy (manual: `./web-migrate.sh`).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

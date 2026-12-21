@@ -2,7 +2,7 @@
 # Backup harian database Postgres Fourease.
 #
 # Alur:
-#   1. pg_dump database "fourease" dan daftar user (roles)
+#   1. pg_dump database "fourease" (agent), "fourease_web" (website), dan daftar user (roles)
 #   2. UJI PEMULIHAN: dump dipulihkan ke container Postgres sementara, lalu dicek isinya
 #   3. Enkripsi dengan age (server hanya punya kunci publik, tidak bisa membuka backup)
 #   4. Upload ke Google Drive lewat rclone, lalu checksum dicek ulang
@@ -37,7 +37,7 @@ ping_hc() {
 
 cleanup() {
   docker rm -f "$TEST_CONTAINER" >/dev/null 2>&1 || true
-  rm -f "$WORK/$NAME.dump" "$WORK/$NAME.roles.sql"
+  rm -f "$WORK/$NAME.dump" "$WORK/$NAME.web.dump" "$WORK/$NAME.roles.sql"
 }
 
 on_error() {
@@ -62,6 +62,16 @@ compose exec -T db pg_dump -U postgres -d fourease --format=custom --compress=6 
 compose exec -T db pg_dumpall -U postgres --roles-only >"$WORK/$NAME.roles.sql"
 [[ -s "$WORK/$NAME.dump" ]] || { log "Dump kosong"; exit 1; }
 log "Ukuran dump: $(du -h "$WORK/$NAME.dump" | cut -f1)"
+
+# Database website baru ada setelah web-db-bootstrap.sh dijalankan.
+HAS_WEB=0
+if [[ "$(compose exec -T db psql -U postgres -At -c "select 1 from pg_database where datname = 'fourease_web'")" == "1" ]]; then
+  HAS_WEB=1
+  compose exec -T db pg_dump -U postgres -d fourease_web --format=custom --compress=6 \
+    >"$WORK/$NAME.web.dump"
+  [[ -s "$WORK/$NAME.web.dump" ]] || { log "Dump website kosong"; exit 1; }
+  log "Ukuran dump website: $(du -h "$WORK/$NAME.web.dump" | cut -f1)"
+fi
 
 # ---------- 2. Uji pemulihan ----------
 log "Uji pemulihan ke container sementara..."
@@ -106,13 +116,27 @@ if (( TASKS > SOURCE_TASKS )); then
   exit 1
 fi
 log "Pemulihan OK: $TABLES tabel, migrasi $MIGRATION, $TASKS task, $LEADS lead"
+
+WEB_MIGRATION="-"
+if (( HAS_WEB == 1 )); then
+  docker exec "$TEST_CONTAINER" createdb -U postgres -O web_owner fourease_web
+  docker exec -i "$TEST_CONTAINER" pg_restore -U postgres -d fourease_web \
+    --exit-on-error <"$WORK/$NAME.web.dump"
+  WEB_MIGRATION=$(docker exec "$TEST_CONTAINER" psql -U postgres -d fourease_web -At \
+    -c "select coalesce(max(name), '-') from web.kysely_migration")
+  [[ "$WEB_MIGRATION" != "-" ]] || { log "Pemulihan database website tidak lengkap"; exit 1; }
+  log "Pemulihan website OK: migrasi $WEB_MIGRATION"
+fi
 docker rm -f "$TEST_CONTAINER" >/dev/null
 
 # ---------- 3. Enkripsi ----------
 log "Enkripsi..."
 age -R "$RECIPIENTS" -o "$WORK/$NAME.dump.age" "$WORK/$NAME.dump"
 age -R "$RECIPIENTS" -o "$WORK/$NAME.roles.sql.age" "$WORK/$NAME.roles.sql"
-rm -f "$WORK/$NAME.dump" "$WORK/$NAME.roles.sql"
+if (( HAS_WEB == 1 )); then
+  age -R "$RECIPIENTS" -o "$WORK/$NAME.web.dump.age" "$WORK/$NAME.web.dump"
+fi
+rm -f "$WORK/$NAME.dump" "$WORK/$NAME.web.dump" "$WORK/$NAME.roles.sql"
 
 # ---------- 4. Upload dan cek ----------
 # Pastikan folder tujuan ada (folder weekly baru terisi hari Minggu).
@@ -133,14 +157,15 @@ rclone delete "$RCLONE_REMOTE/daily" --min-age "${DAILY_KEEP_DAYS}d"
 rclone delete "$RCLONE_REMOTE/weekly" --min-age "${WEEKLY_KEEP_DAYS}d"
 # Simpan beberapa backup terenkripsi terakhir di server untuk pemulihan cepat.
 # Nama file berisi tanggal, jadi urutan nama = urutan waktu.
+# Pola [0-9].dump.age hanya cocok dengan dump agent (bukan *.web.dump.age).
 shopt -s nullglob
-local_dumps=("$WORK"/fourease_*.dump.age)
+local_dumps=("$WORK"/fourease_*[0-9].dump.age)
 shopt -u nullglob
 if (( ${#local_dumps[@]} > LOCAL_KEEP )); then
   for f in "${local_dumps[@]:0:${#local_dumps[@]}-LOCAL_KEEP}"; do
-    rm -f "$f" "${f%.dump.age}.roles.sql.age"
+    rm -f "$f" "${f%.dump.age}.roles.sql.age" "${f%.dump.age}.web.dump.age"
   done
 fi
 
 log "SELESAI: $NAME"
-ping_hc "" "OK $NAME: $TABLES tabel, migrasi $MIGRATION, $TASKS task, $LEADS lead"
+ping_hc "" "OK $NAME: $TABLES tabel, migrasi $MIGRATION, $TASKS task, $LEADS lead, website $WEB_MIGRATION"

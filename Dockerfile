@@ -25,6 +25,12 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
 
+# Skrip migrasi database dibundel jadi satu file, supaya bisa dijalankan
+# di image akhir tanpa node_modules: node migrate.mjs
+RUN npx esbuild scripts/db-migrate.ts --bundle --platform=node --format=esm \
+    --target=node22 --external:pg-native --outfile=dist/migrate.mjs \
+    "--banner:js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
+
 # Tahap 3: image akhir yang dijalankan di server
 FROM node:26-alpine AS runner
 WORKDIR /app
@@ -38,6 +44,7 @@ RUN addgroup -S -g 1001 nodejs && adduser -S -u 1001 -G nodejs nextjs
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/dist/migrate.mjs ./migrate.mjs
 
 USER nextjs
 EXPOSE 3000
