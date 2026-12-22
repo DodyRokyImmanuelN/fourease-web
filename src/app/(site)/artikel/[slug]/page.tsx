@@ -9,6 +9,7 @@ import { Breadcrumb, CtaBox } from "@/components/public/breadcrumb";
 import { RichContent } from "@/components/rich-content";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { formatDate, getArticle, getArticles } from "@/server/public-content";
+import { ArticleDetailSkeleton } from "@/components/skeletons";
 
 export async function generateMetadata({
   params,
@@ -37,7 +38,7 @@ export async function generateMetadata({
 export default function ArticlePage({ params }: PageProps<"/artikel/[slug]">) {
   return (
     <main className="px-6 pt-12 pb-24 md:px-8 md:pt-16">
-      <Suspense fallback={<div className="min-h-[70vh]" />}>
+      <Suspense fallback={<ArticleDetailSkeleton />}>
         <ArticleDetail params={params} />
       </Suspense>
     </main>
@@ -83,7 +84,7 @@ async function ArticleDetail({
           },
         }}
       />
-      <article className="mx-auto max-w-[760px]">
+      <article className="content-in mx-auto max-w-[760px]">
         <Breadcrumb
           items={[
             { label: "Artikel", href: "/artikel" },

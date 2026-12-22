@@ -4,7 +4,10 @@ export function Faq({
   items: { question: string; answer: string }[];
 }) {
   return (
-    <section id="faq" className="scroll-mt-20 px-6 py-24 md:px-8 md:py-28">
+    <section
+      id="faq"
+      className="content-in scroll-mt-20 px-6 py-24 md:px-8 md:py-28"
+    >
       <div className="mx-auto grid max-w-[1200px] gap-8 lg:grid-cols-[1fr_1.7fr] lg:gap-22">
         <div>
           <h2 className="text-[clamp(32px,3.4vw,46px)] leading-[1.12] font-bold tracking-[-0.025em]">

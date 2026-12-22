@@ -15,7 +15,7 @@ export function Portfolio({
   return (
     <section
       id="portofolio"
-      className="scroll-mt-20 px-6 py-24 md:px-8 md:py-32"
+      className="content-in scroll-mt-20 px-6 py-24 md:px-8 md:py-32"
     >
       <div className="mx-auto max-w-[1200px]">
         <div className="max-w-[640px]">

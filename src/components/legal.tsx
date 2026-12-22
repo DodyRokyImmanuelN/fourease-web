@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { RichContent } from "@/components/rich-content";
 import type { LegalSlug } from "@/content/pages";
 import { formatDate, getLegalPage } from "@/server/public-content";
+import { LegalBodySkeleton } from "@/components/skeletons";
 
 /**
  * Halaman Kebijakan Privasi dan Syarat & Ketentuan. Isinya diambil dari versi
@@ -31,7 +32,7 @@ export function LegalPage({ slug, title }: { slug: LegalSlug; title: string }) {
         <h1 className="text-[clamp(36px,3.8vw,50px)] leading-[1.1] font-bold tracking-[-0.03em]">
           {title}
         </h1>
-        <Suspense fallback={<div className="min-h-[60vh]" />}>
+        <Suspense fallback={<LegalBodySkeleton />}>
           <LegalBody slug={slug} />
         </Suspense>
       </article>
@@ -43,11 +44,11 @@ async function LegalBody({ slug }: { slug: LegalSlug }) {
   await connection();
   const page = await getLegalPage(slug);
   return (
-    <>
+    <div className="content-in">
       <p className="text-muted mt-3 text-sm">
         Terakhir diperbarui: {formatDate(page.updatedAt)}
       </p>
       <RichContent doc={page.content} variant="legal" className="mt-4" />
-    </>
+    </div>
   );
 }
