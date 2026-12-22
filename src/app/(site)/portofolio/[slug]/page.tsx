@@ -9,6 +9,7 @@ import {
   projectFacts,
 } from "@/components/public/project-facts";
 import { getProject } from "@/server/public-content";
+import { ProjectDetailSkeleton } from "@/components/skeletons";
 
 export async function generateMetadata({
   params,
@@ -43,7 +44,7 @@ export default function ProjectPage({
 }: PageProps<"/portofolio/[slug]">) {
   return (
     <main className="px-6 pt-12 pb-24 md:px-8 md:pt-16">
-      <Suspense fallback={<div className="min-h-[70vh]" />}>
+      <Suspense fallback={<ProjectDetailSkeleton />}>
         <ProjectDetail params={params} />
       </Suspense>
     </main>
@@ -65,7 +66,7 @@ async function ProjectDetail({
   ];
 
   return (
-    <article className="mx-auto max-w-[1000px]">
+    <article className="content-in mx-auto max-w-[1000px]">
       <Breadcrumb
         items={[
           { label: "Portofolio", href: "/portofolio" },

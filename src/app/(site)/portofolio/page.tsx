@@ -9,6 +9,7 @@ import {
   projectFacts,
 } from "@/components/public/project-facts";
 import { getProjects } from "@/server/public-content";
+import { ProjectGridSkeleton } from "@/components/skeletons";
 
 export const metadata: Metadata = {
   title: "Portofolio",
@@ -40,7 +41,7 @@ export default function PortfolioPage({
           didesain ulang dari sistem aslinya, dan semua data di gambar adalah
           data contoh.
         </p>
-        <Suspense fallback={<div className="mt-12 min-h-[50vh]" />}>
+        <Suspense fallback={<ProjectGridSkeleton />}>
           <ProjectGrid searchParams={searchParams} />
         </Suspense>
         <CtaBox
@@ -64,7 +65,7 @@ async function ProjectGrid({
   const projects = active ? all.filter((p) => p.category === active) : all;
 
   return (
-    <>
+    <div className="content-in">
       <nav aria-label="Filter kategori" className="mt-10 flex flex-wrap gap-2">
         {FILTERS.map((filter) => {
           const selected = filter.value === active;
@@ -125,6 +126,6 @@ async function ProjectGrid({
           ))}
         </div>
       )}
-    </>
+    </div>
   );
 }

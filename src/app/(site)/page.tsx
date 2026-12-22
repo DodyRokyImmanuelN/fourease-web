@@ -13,6 +13,7 @@ import { JsonLd } from "@/components/json-ld";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { getArticles, getFaqs, getProjects } from "@/server/public-content";
 import { getSiteConfig } from "@/server/site-config";
+import { HomeFaqSkeleton, HomePortfolioSkeleton } from "@/components/skeletons";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -48,11 +49,7 @@ export default function Home() {
       />
       <Hero />
       <Services />
-      <Suspense
-        fallback={
-          <section id="portofolio" aria-busy="true" className="min-h-[60vh]" />
-        }
-      >
+      <Suspense fallback={<HomePortfolioSkeleton />}>
         <HomePortfolio />
       </Suspense>
       <About />
@@ -60,11 +57,7 @@ export default function Home() {
       <Suspense fallback={null}>
         <HomeArticles />
       </Suspense>
-      <Suspense
-        fallback={
-          <section id="faq" aria-busy="true" className="min-h-[480px]" />
-        }
-      >
+      <Suspense fallback={<HomeFaqSkeleton />}>
         <HomeFaq />
       </Suspense>
       <Contact />

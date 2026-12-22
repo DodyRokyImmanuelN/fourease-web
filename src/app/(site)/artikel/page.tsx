@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ArticleCard } from "@/components/public/article-card";
 import { Breadcrumb } from "@/components/public/breadcrumb";
 import { getArticles } from "@/server/public-content";
+import { ArticleGridSkeleton } from "@/components/skeletons";
 
 export const metadata: Metadata = {
   title: "Artikel",
@@ -28,7 +29,7 @@ export default function ArticlesPage({ searchParams }: PageProps<"/artikel">) {
           Tulisan seputar website, aplikasi, dan sistem untuk membantu usaha
           bekerja lebih rapi.
         </p>
-        <Suspense fallback={<div className="mt-12 min-h-[50vh]" />}>
+        <Suspense fallback={<ArticleGridSkeleton />}>
           <ArticleList searchParams={searchParams} />
         </Suspense>
       </div>
@@ -49,10 +50,14 @@ async function ArticleList({
   const articles = all.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
   if (all.length === 0) {
-    return <p className="text-muted mt-12">Belum ada artikel. Segera hadir.</p>;
+    return (
+      <p className="content-in text-muted mt-12">
+        Belum ada artikel. Segera hadir.
+      </p>
+    );
   }
   return (
-    <>
+    <div className="content-in">
       <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
         {articles.map((article) => (
           <ArticleCard key={article.slug} article={article} />
@@ -84,6 +89,6 @@ async function ArticleList({
           ) : null}
         </nav>
       ) : null}
-    </>
+    </div>
   );
 }
