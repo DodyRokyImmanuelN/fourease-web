@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("tombol WhatsApp mengarah ke wa.me dengan pesan pembuka", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/layanan/sistem-internal");
 
   const button = page.getByRole("link", {
     name: "Chat WhatsApp dengan Fourease",
@@ -17,17 +17,19 @@ test("tombol WhatsApp mengarah ke wa.me dengan pesan pembuka", async ({
   await expect(button).toHaveAttribute("target", "_blank");
 });
 
-test("tombol WhatsApp baru muncul setelah hero terlewati", async ({ page }) => {
+test("di beranda tombol melayang tidak tampil, tautan WhatsApp ada di formulir", async ({
+  page,
+}) => {
   await page.goto("/");
-  const button = page.getByRole("link", {
-    name: "Chat WhatsApp dengan Fourease",
-    includeHidden: true,
-  });
-
-  await expect(button).toBeHidden();
-  await page.locator("#layanan").scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 800);
-  await expect(button).toBeVisible();
+  await expect(
+    page.getByRole("link", {
+      name: "Chat WhatsApp dengan Fourease",
+      includeHidden: true,
+    }),
+  ).toBeHidden();
+  await expect(
+    page.locator("#kontak").getByRole("link", { name: /chat WhatsApp/ }),
+  ).toHaveAttribute("href", /^https:\/\/wa\.me\/62\d+\?text=/);
 });
 
 test("tombol WhatsApp langsung tampil di halaman layanan", async ({ page }) => {

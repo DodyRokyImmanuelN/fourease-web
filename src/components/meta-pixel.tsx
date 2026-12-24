@@ -1,20 +1,31 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
-import { startPixel, trackPixel } from "@/lib/meta-pixel";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { getCookieChoice, subscribeConsent } from "@/lib/cookie-consent";
+import { startPixel, stopPixel, trackPixel } from "@/lib/meta-pixel";
 
-/** Mencatat halaman yang dibuka dan klik tautan WhatsApp ke Meta Pixel. */
+/**
+ * Mencatat halaman yang dibuka dan klik tautan WhatsApp ke Meta Pixel. Tidak
+ * memuat apa pun dari Meta sebelum pengunjung menerima cookie.
+ */
 export function MetaPixel({ pixelId }: { pixelId: string }) {
   const pathname = usePathname();
   const lastPath = useRef<string | null>(null);
+  const accepted =
+    useSyncExternalStore(subscribeConsent, getCookieChoice, () => null) ===
+    "accepted";
 
   useEffect(() => {
+    if (!accepted) {
+      stopPixel();
+      return;
+    }
     startPixel(pixelId);
     if (lastPath.current === pathname) return;
     lastPath.current = pathname;
     trackPixel("PageView");
-  }, [pathname, pixelId]);
+  }, [accepted, pathname, pixelId]);
 
   useEffect(() => {
     function onClick(event: MouseEvent) {

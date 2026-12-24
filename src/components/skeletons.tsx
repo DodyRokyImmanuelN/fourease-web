@@ -44,72 +44,19 @@ function CardSkeleton() {
   );
 }
 
-/** Bagian Portofolio di beranda. */
-export function HomePortfolioSkeleton() {
-  return (
-    <section
-      id="portofolio"
-      aria-busy="true"
-      className="scroll-mt-20 px-6 py-24 md:px-8 md:py-32"
-    >
-      <Loading label="Memuat portofolio" />
-      <div className="mx-auto max-w-[1200px]">
-        <div className="max-w-[640px]">
-          <Bone className="h-11 w-56" />
-          <TextLines lines={2} className="mt-5" />
-        </div>
-        <div className="mt-16 flex flex-col gap-24">
-          {[0, 1].map((index) => (
-            <div
-              key={index}
-              className={`flex flex-col items-center gap-10 lg:gap-18 ${index % 2 === 1 ? "lg:flex-row-reverse" : "lg:flex-row"}`}
-            >
-              <Bone className="aspect-[16/10] w-full rounded-2xl lg:w-[58%]" />
-              <div className="w-full lg:flex-1">
-                <Bone className="h-9 w-3/4" />
-                <TextLines lines={3} className="mt-4" />
-                <div className="mt-6 flex gap-9">
-                  <Bone className="h-10 w-24" />
-                  <Bone className="h-10 w-24" />
-                  <Bone className="h-10 w-24" />
-                </div>
-                <Bone className="mt-7 h-5 w-36" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /** Bagian FAQ di beranda. */
 export function HomeFaqSkeleton() {
   return (
-    <section
-      id="faq"
-      aria-busy="true"
-      className="scroll-mt-20 px-6 py-24 md:px-8 md:py-28"
-    >
-      <Loading label="Memuat pertanyaan yang sering diajukan" />
-      <div className="mx-auto grid max-w-[1200px] gap-8 lg:grid-cols-[1fr_1.7fr] lg:gap-22">
-        <div>
-          <Bone className="h-11 w-4/5" />
-          <Bone className="mt-3 h-11 w-3/5" />
-          <TextLines lines={2} className="mt-5 max-w-[360px]" />
-        </div>
-        <div className="border-line border-b">
-          <div className="border-line border-t py-5">
-            <Bone className="h-6 w-3/4" />
-            <TextLines lines={3} className="mt-5 pr-10" />
-          </div>
-          {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} className="border-line border-t py-5">
-              <Bone className={`h-6 ${i % 2 ? "w-2/3" : "w-4/5"}`} />
-            </div>
-          ))}
-        </div>
+    <section id="faq" aria-busy="true" className="wrap section-tail faq">
+      <Loading label="Memuat pertanyaan yang sering ditanya" />
+      <div className="heading">
+        <Bone className="mx-auto h-[50px] w-4/5 max-w-[460px]" />
       </div>
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <div key={i} className="border-line border-t py-[23px]">
+          <Bone className={`h-[27px] ${i % 2 ? "w-2/3" : "w-4/5"}`} />
+        </div>
+      ))}
     </section>
   );
 }

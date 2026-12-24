@@ -59,7 +59,7 @@ export function MobileMenu({ links }: { links: NavLink[] }) {
         <div
           aria-hidden="true"
           onClick={() => setOpen(false)}
-          className="fixed inset-x-0 top-18 bottom-0 bg-black/30"
+          className="fixed inset-0 -z-10 bg-black/30"
         />
       )}
 
@@ -67,7 +67,7 @@ export function MobileMenu({ links }: { links: NavLink[] }) {
         <nav
           id="menu-hp"
           aria-label="Menu"
-          className="border-line absolute inset-x-0 top-full border-b bg-white px-6 pb-6 shadow-lg"
+          className="border-line absolute inset-x-0 top-[calc(100%+8px)] rounded-[14px] border bg-white px-6 pb-6 shadow-lg"
         >
           <ul className="flex flex-col">
             {links.map((link) => (
@@ -75,7 +75,7 @@ export function MobileMenu({ links }: { links: NavLink[] }) {
                 <Link
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="border-line block border-t py-4 text-lg font-medium"
+                  className="border-line block border-b py-4 text-lg font-medium"
                 >
                   {link.label}
                 </Link>
@@ -87,7 +87,7 @@ export function MobileMenu({ links }: { links: NavLink[] }) {
             onClick={() => setOpen(false)}
             className="bg-brand mt-4 block rounded-lg px-5 py-3.5 text-center font-semibold text-white"
           >
-            Hubungi Kami
+            Konsultasi
           </Link>
         </nav>
       )}

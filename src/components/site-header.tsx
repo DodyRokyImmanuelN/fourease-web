@@ -6,15 +6,13 @@ const links = [
   { href: "/#layanan", label: "Layanan" },
   { href: "/portofolio", label: "Portofolio" },
   { href: "/artikel", label: "Artikel" },
-  { href: "/#proses", label: "Proses Kerja" },
-  { href: "/#tentang", label: "Tentang" },
   { href: "/#faq", label: "FAQ" },
 ];
 
 export function SiteHeader() {
   return (
-    <header className="site-header border-line sticky top-0 z-20 border-b bg-white">
-      <div className="mx-auto flex h-18 max-w-[1200px] items-center justify-between gap-6 px-6 md:px-8">
+    <header className="sticky top-3.5 z-30 mt-3.5 px-4">
+      <div className="site-header border-line relative mx-auto flex h-[66px] max-w-[1120px] items-center justify-between gap-6 rounded-[14px] border bg-white/95 pr-3 pl-6">
         <Link href="/">
           <Logo className="h-7 w-auto" />
         </Link>
@@ -34,9 +32,9 @@ export function SiteHeader() {
         </nav>
         <Link
           href="/#kontak"
-          className="bg-brand hover:bg-brand-dark hidden rounded-lg px-5 py-3 font-semibold text-white transition-colors lg:block"
+          className="bg-brand hover:bg-brand-dark hidden rounded-xl px-5 py-2.5 font-semibold text-white shadow-[0_3px_0_var(--color-brand-dark)] transition-colors lg:block"
         >
-          Hubungi Kami
+          Konsultasi
         </Link>
         <MobileMenu links={links} />
       </div>

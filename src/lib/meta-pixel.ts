@@ -21,9 +21,16 @@ declare global {
 
 const SCRIPT_URL = "https://connect.facebook.net/en_US/fbevents.js";
 
-/** Muat Pixel sekali per kunjungan. */
+let active = false;
+
+/** Nyalakan Pixel. Hanya dipanggil setelah pengunjung menerima cookie. */
 export function startPixel(pixelId: string) {
-  if (window.fbq) return;
+  if (active && window.fbq) return;
+  active = true;
+  if (window.fbq) {
+    window.fbq("consent", "grant");
+    return;
+  }
 
   const fbq = function (...args: unknown[]) {
     if (fbq.callMethod) fbq.callMethod(...args);
@@ -48,7 +55,19 @@ export function startPixel(pixelId: string) {
   fbq("init", pixelId);
 }
 
+/** Matikan Pixel dan hapus cookie-nya kalau pengunjung berubah pikiran. */
+export function stopPixel() {
+  if (!active) return;
+  active = false;
+  window.fbq?.("consent", "revoke");
+  const domain = location.hostname.replace(/^www\./, "");
+  for (const name of ["_fbp", "_fbc"]) {
+    document.cookie = `${name}=; Max-Age=0; path=/`;
+    document.cookie = `${name}=; Max-Age=0; path=/; domain=.${domain}`;
+  }
+}
+
 /** Kirim kejadian. Tidak melakukan apa-apa kalau Pixel tidak aktif. */
 export function trackPixel(event: PixelEvent) {
-  window.fbq?.("track", event);
+  if (active) window.fbq?.("track", event);
 }

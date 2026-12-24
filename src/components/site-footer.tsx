@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/cookie-banner";
 import { Logo } from "@/components/logo";
 import { Reveal } from "@/components/reveal";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -19,8 +20,6 @@ const columns = [
     links: [
       { label: "Portofolio", href: "/portofolio" },
       { label: "Artikel", href: "/artikel" },
-      { label: "Proses Kerja", href: "/#proses" },
-      { label: "Tentang", href: "/#tentang" },
       { label: "FAQ", href: "/#faq" },
     ],
   },
@@ -33,7 +32,8 @@ async function getCurrentYear() {
 }
 
 export async function SiteFooter() {
-  const { whatsappNumber, contactEmail, instagramUrl } = getSiteConfig();
+  const { whatsappNumber, contactEmail, instagramUrl, metaPixelId } =
+    getSiteConfig();
   const whatsappUrl = buildWhatsAppUrl(
     whatsappNumber,
     "Halo Fourease, saya ingin konsultasi.",
@@ -104,7 +104,6 @@ export async function SiteFooter() {
                     </a>
                   </li>
                 )}
-                <li>Pekanbaru, Riau</li>
               </ul>
             </div>
           </div>
@@ -131,6 +130,7 @@ export async function SiteFooter() {
           >
             Syarat &amp; Ketentuan
           </Link>
+          {metaPixelId && <CookieSettingsButton />}
         </div>
       </div>
     </footer>

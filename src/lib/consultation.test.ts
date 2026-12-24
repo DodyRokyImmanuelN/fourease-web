@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseConsultation, toIntakePayload } from "@/lib/consultation";
+import { NEEDS } from "@/lib/needs";
 
 function form(overrides: Record<string, string | null> = {}) {
   const data: Record<string, string | null> = {
@@ -27,6 +28,14 @@ describe("parseConsultation", () => {
     expect(
       parseConsultation(form({ kontak: "budi@example.com" })).success,
     ).toBe(true);
+  });
+
+  it("menerima semua pilihan kebutuhan yang tampil di formulir", () => {
+    for (const need of NEEDS) {
+      expect(parseConsultation(form({ layanan: need.service })).success).toBe(
+        true,
+      );
+    }
   });
 
   it("menolak kontak yang bukan nomor atau email", () => {

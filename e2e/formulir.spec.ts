@@ -1,40 +1,35 @@
 import { expect, test } from "@playwright/test";
 
-test("formulir konsultasi: persetujuan menautkan Kebijakan Privasi dan setiap kiriman punya ID unik", async ({
+test("formulir konsultasi: persetujuan menautkan Kebijakan Privasi", async ({
   page,
 }) => {
   await page.goto("/");
-  const form = page.locator("form").filter({
-    has: page.getByRole("button", { name: /Kirim Permintaan Konsultasi/ }),
-  });
-
-  const link = form.getByRole("link", { name: "Kebijakan Privasi" });
+  const link = page
+    .locator("#kontak form")
+    .getByRole("link", { name: "Kebijakan Privasi", includeHidden: true });
   await expect(link).toHaveAttribute("href", "/kebijakan-privasi");
   await expect(link).toHaveAttribute("target", "_blank");
-
-  await expect(form.locator('input[name="kirimanId"]')).toHaveValue(/.+/);
-  const id = await form.locator('input[name="kirimanId"]').inputValue();
-  expect(id).toMatch(/^[0-9a-f-]{36}$/);
 });
 
-test("formulir konsultasi: isian salah tetap memakai ID kiriman yang sama", async ({
+test("formulir konsultasi: ID kiriman unik dan tetap sama saat dikirim ulang", async ({
   page,
 }) => {
   await page.goto("/");
-  const form = page.locator("form").filter({
-    has: page.getByRole("button", { name: /Kirim Permintaan Konsultasi/ }),
-  });
-  await expect(form.locator('input[name="kirimanId"]')).toHaveValue(/.+/);
-  const before = await form.locator('input[name="kirimanId"]').inputValue();
+  const form = page.locator("#kontak form");
+  const id = form.locator('input[name="kirimanId"]');
+  await expect(id).toHaveValue(/^[0-9a-f-]{36}$/);
+  const before = await id.inputValue();
 
-  await form
-    .getByRole("button", { name: /Kirim Permintaan Konsultasi/ })
-    .click();
+  await form.getByRole("button", { name: "Belum tahu" }).click();
+  await form.locator("#cerita").fill("Catatan toko masih berantakan.");
+  await form.getByRole("button", { name: "Lanjut isi kontak" }).click();
+  await form.getByRole("button", { name: "Kirim", exact: true }).click();
   await expect(
     page.getByText("Periksa kembali isian yang ditandai."),
   ).toBeVisible();
 
-  expect(await form.locator('input[name="kirimanId"]').inputValue()).toBe(
-    before,
+  expect(await id.inputValue()).toBe(before);
+  await expect(form.locator("#cerita")).toHaveValue(
+    "Catatan toko masih berantakan.",
   );
 });

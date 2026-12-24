@@ -2,6 +2,7 @@
 
 @theme inline {
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-hand: var(--font-patrick), cursive;
   --font-display: var(--font-bricolage), system-ui, sans-serif;
 }
 
@@ -60,21 +61,9 @@ html[data-scrolled="true"] .site-header {
   box-shadow: 0 8px 24px rgb(28 61 18 / 0.07);
 }
 
-.floating-whatsapp {
-  transition:
-    opacity 0.3s,
-    transform 0.3s,
-    visibility 0s;
-}
-html[data-hero-visible="true"] .floating-whatsapp {
-  opacity: 0;
-  transform: translateY(14px);
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity 0.2s,
-    transform 0.2s,
-    visibility 0s linear 0.2s;
+/* Di beranda semua tombol mengarah ke formulir, jadi tombol melayang tidak perlu. */
+html:has(.beranda, .cookie-banner) .floating-whatsapp {
+  display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -126,41 +115,6 @@ html[data-hero-visible="true"] .floating-whatsapp {
   .reveal-wipe[data-reveal="in"] > * {
     clip-path: inset(0 0 0 0);
     transition: clip-path 1s var(--ease-in-out-strong);
-  }
-
-  .reveal-draw path {
-    stroke-dasharray: 1;
-  }
-  .reveal-draw[data-reveal="armed"] path {
-    stroke-dashoffset: 1;
-  }
-  .reveal-draw[data-reveal="in"] path {
-    transition: stroke-dashoffset 1.8s var(--ease-in-out-strong);
-  }
-  .reveal-draw path:nth-child(2) {
-    transition-delay: 0.22s;
-  }
-  .reveal-draw path:nth-child(3) {
-    transition-delay: 0.44s;
-  }
-  .reveal-draw path:nth-child(4) {
-    transition-delay: 0.66s;
-  }
-
-  .reveal-timeline[data-reveal="armed"] .timeline-fill {
-    transform: scaleX(0);
-  }
-  .reveal-timeline[data-reveal="in"] .timeline-fill {
-    transition: transform 0.55s var(--ease-in-out-strong);
-  }
-  .reveal-timeline[data-reveal="armed"] .timeline-dot {
-    background-color: #ffffff;
-    border-color: #c5dcb8;
-  }
-  .reveal-timeline[data-reveal="in"] .timeline-dot {
-    transition:
-      background-color 0.3s,
-      border-color 0.3s;
   }
 }
 
