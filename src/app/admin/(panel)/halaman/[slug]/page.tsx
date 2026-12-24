@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageTitle } from "@/components/admin/page-title";
+import { wideClass } from "@/components/admin/split-view-layout";
 import { Alert } from "@/components/admin/ui";
 import {
   LEGAL_PAGES,
@@ -38,8 +39,8 @@ export default async function EditPagePage({
   ]);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_300px]">
-      <div className="min-w-0 space-y-6">
+    <div className={`space-y-12 ${wideClass}`}>
+      <div className="space-y-6">
         <PageTitle
           title={LEGAL_PAGES[slug].title}
           back={{ href: "/admin/halaman", label: "Halaman" }}
@@ -51,12 +52,13 @@ export default async function EditPagePage({
         ) : null}
         <PageForm
           slug={slug}
+          title={LEGAL_PAGES[slug].title}
           content={current?.content ?? (LEGAL_PAGES[slug].seed.doc as Doc)}
         />
       </div>
       <aside>
         <h2 className="text-[17px] font-bold">Riwayat versi</h2>
-        <ol className="mt-4 space-y-3 text-[14px]">
+        <ol className="mt-4 grid gap-3 text-[14px] sm:grid-cols-2 lg:grid-cols-4">
           {versions.map((version, index) => (
             <li
               key={version.id}

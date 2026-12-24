@@ -5,6 +5,7 @@ import { PageTitle, StatusBadge } from "@/components/admin/page-title";
 import { Alert } from "@/components/admin/ui";
 import { getArticleAdmin } from "@/content/articles";
 import { getMedia } from "@/media/service";
+import { wideClass } from "@/components/admin/split-view-layout";
 import { requireSession } from "@/server/auth/session";
 import { getDb } from "@/server/db";
 import { deleteArticleAction } from "../actions";
@@ -28,7 +29,7 @@ export default async function EditArticlePage({
   const cover = media ? { id: media.id, url: media.url, alt: media.alt } : null;
 
   return (
-    <div className="max-w-[860px] space-y-8">
+    <div className={`space-y-8 ${wideClass}`}>
       <PageTitle
         title="Edit artikel"
         back={{ href: "/admin/artikel", label: "Artikel" }}

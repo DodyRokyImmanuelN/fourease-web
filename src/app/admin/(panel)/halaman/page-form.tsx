@@ -2,12 +2,21 @@
 
 import { useActionState } from "react";
 import { inputClass } from "@/components/admin/page-title";
-import { RichEditor } from "@/components/admin/rich-editor";
+import { RichEditorSplit } from "@/components/admin/rich-editor-split";
+import { SaveBar } from "@/components/admin/split-view";
 import { Alert, SubmitButton } from "@/components/admin/ui";
 import type { Doc } from "@/content/doc";
 import { savePageAction, type PageFormState } from "./actions";
 
-export function PageForm({ slug, content }: { slug: string; content: Doc }) {
+export function PageForm({
+  slug,
+  title,
+  content,
+}: {
+  slug: string;
+  title: string;
+  content: Doc;
+}) {
   const [state, action] = useActionState<PageFormState, FormData>(
     savePageAction,
     {},
@@ -16,7 +25,7 @@ export function PageForm({ slug, content }: { slug: string; content: Doc }) {
     <form action={action} className="space-y-5">
       <input type="hidden" name="slug" value={slug} />
       {state.error ? <Alert>{state.error}</Alert> : null}
-      <RichEditor name="content" initialContent={content} />
+      <RichEditorSplit title={title} variant="legal" initialContent={content} />
       <label className="block">
         <span className="text-[14px] font-semibold">
           Catatan perubahan (wajib)
@@ -27,9 +36,11 @@ export function PageForm({ slug, content }: { slug: string; content: Doc }) {
         </span>
         <input name="note" required maxLength={200} className={inputClass} />
       </label>
-      <SubmitButton pendingText="Menyimpan...">
-        Simpan sebagai versi baru
-      </SubmitButton>
+      <SaveBar>
+        <SubmitButton pendingText="Menyimpan...">
+          Simpan sebagai versi baru
+        </SubmitButton>
+      </SaveBar>
     </form>
   );
 }

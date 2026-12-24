@@ -5,12 +5,13 @@ import {
   pickerMediaAction,
   type PickerItem,
 } from "@/app/admin/(panel)/media/actions";
+import { IMAGE_ACCEPT, uploadMedia } from "./upload-media";
 
 export type { PickerItem };
 
 /**
- * Tombol + jendela untuk memilih gambar dari Media. Gambar baru diunggah lewat
- * menu Media (dibuka di tab baru), lalu klik "Muat ulang".
+ * Tombol + jendela untuk mengunggah gambar baru langsung dari formulir, atau
+ * memilih gambar yang pernah diunggah.
  */
 export function MediaPicker({
   label = "Pilih gambar",
@@ -34,6 +35,11 @@ export function MediaPicker({
       setHasMore(result.hasMore);
       setPage(nextPage);
     });
+  }
+
+  function choose(item: PickerItem) {
+    onSelect(item);
+    dialog.current?.close();
   }
 
   function open() {
@@ -67,21 +73,6 @@ export function MediaPicker({
         <div className="border-line flex items-center justify-between gap-4 border-b px-5 py-4">
           <p className="font-bold">Pilih gambar</p>
           <div className="flex items-center gap-3 text-[14px]">
-            <a
-              href="/admin/media"
-              target="_blank"
-              rel="noreferrer"
-              className="text-brand font-semibold hover:underline"
-            >
-              Unggah di Media ↗
-            </a>
-            <button
-              type="button"
-              onClick={() => load(1, true)}
-              className="hover:text-brand font-medium"
-            >
-              Muat ulang
-            </button>
             <button
               type="button"
               onClick={() => dialog.current?.close()}
@@ -92,9 +83,10 @@ export function MediaPicker({
           </div>
         </div>
         <div className="max-h-[65vh] overflow-y-auto p-5">
-          {items.length === 0 && !pending ? (
-            <p className="text-muted text-[14px]">
-              Belum ada gambar. Unggah dulu di menu Media.
+          <UploadNew onUploaded={choose} />
+          {items.length > 0 ? (
+            <p className="mt-6 mb-3 text-[14px] font-semibold">
+              Atau pakai gambar yang pernah diunggah
             </p>
           ) : null}
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -102,10 +94,7 @@ export function MediaPicker({
               <li key={item.id}>
                 <button
                   type="button"
-                  onClick={() => {
-                    onSelect(item);
-                    dialog.current?.close();
-                  }}
+                  onClick={() => choose(item)}
                   className="border-line hover:border-brand block w-full overflow-hidden rounded-lg border text-left"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -137,6 +126,104 @@ export function MediaPicker({
         </div>
       </dialog>
     </>
+  );
+}
+
+/**
+ * Unggah gambar baru. Jendela ini berada di dalam formulir artikel, jadi isiannya
+ * tidak diberi name dan Enter tidak boleh ikut mengirim formulir itu.
+ */
+function UploadNew({ onUploaded }: { onUploaded: (item: PickerItem) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<{ data: File; url: string } | null>(null);
+  const [alt, setAlt] = useState("");
+  const [progress, setProgress] = useState<number | null>(null);
+  const [error, setError] = useState("");
+
+  function reset(next: File | null) {
+    if (file) URL.revokeObjectURL(file.url);
+    setFile(next ? { data: next, url: URL.createObjectURL(next) } : null);
+    setAlt("");
+    setError("");
+    if (!next && input.current) input.current.value = "";
+  }
+
+  async function submit() {
+    if (!file || progress !== null) return;
+    setError("");
+    setProgress(0);
+    const result = await uploadMedia(file.data, alt, setProgress);
+    setProgress(null);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    reset(null);
+    onUploaded(result.item);
+  }
+
+  return (
+    <div className="border-line rounded-xl border border-dashed p-4 text-[14px]">
+      <label className="block">
+        <span className="font-semibold">Unggah gambar baru</span>
+        <span className="text-muted block text-[13px]">
+          JPG, PNG, WebP, atau AVIF, maksimal 10 MB.
+        </span>
+        <input
+          ref={input}
+          type="file"
+          accept={IMAGE_ACCEPT}
+          disabled={progress !== null}
+          onChange={(event) => reset(event.target.files?.[0] ?? null)}
+          className="file:bg-brand hover:file:bg-brand-dark mt-3 block w-full file:mr-4 file:rounded-lg file:border-0 file:px-4 file:py-2 file:font-semibold file:text-white"
+        />
+      </label>
+      {file ? (
+        <div className="mt-4 flex flex-wrap items-end gap-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={file.url}
+            alt=""
+            className="bg-sand aspect-[4/3] w-32 rounded-lg object-cover"
+          />
+          <label className="min-w-[220px] flex-1">
+            <span className="font-medium">Teks alternatif</span>
+            <span className="text-muted block text-[13px]">
+              Jelaskan isi gambar, untuk Google dan pembaca layar.
+            </span>
+            <input
+              value={alt}
+              maxLength={300}
+              disabled={progress !== null}
+              onChange={(event) => setAlt(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                void submit();
+              }}
+              className="border-line focus:border-brand mt-1.5 block w-full rounded-lg border px-3 py-2 outline-none"
+            />
+          </label>
+          <button
+            type="button"
+            disabled={progress !== null}
+            onClick={() => void submit()}
+            className="bg-brand hover:bg-brand-dark rounded-lg px-4 py-2.5 font-semibold text-white disabled:opacity-60"
+          >
+            {progress === null
+              ? "Unggah dan pakai"
+              : progress < 100
+                ? `Mengunggah ${progress}%`
+                : "Memproses..."}
+          </button>
+        </div>
+      ) : null}
+      {error ? (
+        <p role="alert" className="mt-3 text-red-700">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
