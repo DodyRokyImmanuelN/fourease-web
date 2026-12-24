@@ -355,12 +355,12 @@ describe("konten di database", () => {
 
   it("halaman legal: versi awal ada, versi baru ditambah, riwayat tidak bisa diubah", async () => {
     const first = await currentVersion(db, "kebijakan-privasi");
-    expect(first?.note).toBe("Versi awal dari website");
+    expect(first?.note).toBe("Diringkas dan ditambah penggunaan Meta Pixel");
     expect(
       first?.content.content.filter(
         (n) => n.type === "heading" && n.attrs.level === 2,
       ),
-    ).toHaveLength(14);
+    ).toHaveLength(8);
 
     await expect(
       saveVersion(db, {
@@ -387,7 +387,7 @@ describe("konten di database", () => {
     const now = await currentVersion(db, "kebijakan-privasi");
     expect(now?.note).toBe("Tambah paragraf");
     expect(now?.authorName).toBe("Kuro");
-    expect(await listVersions(db, "kebijakan-privasi")).toHaveLength(2);
+    expect(await listVersions(db, "kebijakan-privasi")).toHaveLength(3);
 
     await expect(
       sql`delete from web.page_versions`.execute(db),

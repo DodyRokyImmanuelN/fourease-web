@@ -2,17 +2,20 @@ import { audit } from "@/auth/service";
 import type { Db } from "@/db/create-db";
 import { ContentInputError, cleanText, isUuid } from "./common";
 import { isEmptyDoc, sanitizeDoc, type Doc } from "./doc";
-import kebijakanPrivasi from "./seed/kebijakan-privasi.json";
+import kebijakanPrivasi from "./seed/kebijakan-privasi-v2.json";
 import syaratKetentuan from "./seed/syarat-ketentuan.json";
 
+/** seed dan seedDate dipakai kalau database tidak bisa dibaca. */
 export const LEGAL_PAGES = {
   "kebijakan-privasi": {
     title: "Kebijakan Privasi",
     seed: kebijakanPrivasi,
+    seedDate: new Date("2026-12-24T00:00:00+07:00"),
   },
   "syarat-ketentuan": {
     title: "Syarat & Ketentuan",
     seed: syaratKetentuan,
+    seedDate: new Date("2026-12-19T00:00:00+07:00"),
   },
 } as const;
 
@@ -29,9 +32,6 @@ export type PageVersion = {
   createdAt: Date;
   authorName: string | null;
 };
-
-/** Tanggal versi awal (sebelum ada database), sesuai yang tertulis di halaman. */
-export const SEED_DATE = new Date("2026-12-19T00:00:00+07:00");
 
 export async function currentVersion(
   db: Db,

@@ -3,6 +3,7 @@ import * as m0001 from "./0001_init";
 import * as m0002 from "./0002_admin_auth";
 import * as m0003 from "./0003_media";
 import * as m0004 from "./0004_content";
+import * as m0005 from "./0005_kebijakan_ringkas";
 
 /**
  * Daftar migrasi, urut berdasarkan nama. Ditulis manual (bukan dibaca dari folder)
@@ -13,4 +14,5 @@ export const migrations: Record<string, Migration> = {
   "0002_admin_auth": m0002,
   "0003_media": m0003,
   "0004_content": m0004,
+  "0005_kebijakan_ringkas": m0005,
 };

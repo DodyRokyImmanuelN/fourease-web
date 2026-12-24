@@ -4,7 +4,7 @@ const pages = [
   {
     path: "/kebijakan-privasi",
     title: "Kebijakan Privasi",
-    sections: 14,
+    sections: 8,
   },
   {
     path: "/syarat-ketentuan",
