@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { SERVICES, type ConsultationState } from "@/lib/consultation";
+import { trackPixel } from "@/lib/meta-pixel";
 import { submitConsultation } from "@/server/actions/submit-consultation";
 
 const initialState: ConsultationState = { status: "idle" };
@@ -33,6 +34,10 @@ export function ContactForm() {
   );
   const errors = state.status === "error" ? state.fieldErrors : undefined;
   const values = state.status === "error" ? state.values : undefined;
+
+  useEffect(() => {
+    if (state.status === "success") trackPixel("Lead");
+  }, [state.status]);
 
   function fieldProps(name: string) {
     const hasError = Boolean(errors?.[name]);
