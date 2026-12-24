@@ -44,7 +44,7 @@ export function Problems() {
             </p>
             {files.map((file) => (
               <p key={file.name} className="file">
-                <svg viewBox="0 0 18 20">
+                <svg width="18" height="20" viewBox="0 0 18 20">
                   <path d="M2 0h9l5 5v15H2z" fill="#1d7a45" />
                   <path
                     d="M5 9h8v7H5zM9 9v7M5 12.5h8"
