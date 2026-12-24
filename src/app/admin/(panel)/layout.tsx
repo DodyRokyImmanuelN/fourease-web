@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AdminNav } from "@/components/admin/nav";
+import { PanelFrame } from "@/components/admin/panel-frame";
 import { Toaster } from "@/components/admin/toast";
 import { Logo } from "@/components/logo";
 import { requireSession } from "@/server/auth/session";
@@ -10,7 +11,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
   const { user } = await requireSession({ allowPasswordChange: true });
   const locked = user.mustChangePassword;
   return (
-    <div className="panel">
+    <PanelFrame>
       <header className="panel-top">
         <div>
           <Link href="/admin" aria-label="Fourease, ke beranda admin">
@@ -36,6 +37,6 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
       <main>{children}</main>
       {locked ? null : <AdminNav className="panel-tabs" />}
       <Toaster />
-    </div>
+    </PanelFrame>
   );
 }

@@ -724,7 +724,7 @@
   }
 
   /* Halaman tulis */
-  .panel:has(.editor) {
+  .panel.writing {
     > .panel-top,
     > .panel-tabs {
       display: none;

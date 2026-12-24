@@ -25,6 +25,12 @@ const NEW: Omit<ArticleEditorData, "id"> = {
   },
 };
 
+const isBlank = (draft: ArticleDraft) =>
+  !draft.title.trim() &&
+  !draft.excerpt.trim() &&
+  !draft.coverMediaId &&
+  isEmptyDoc(toDoc(draft.content));
+
 function toDoc(content: unknown): Doc {
   try {
     return sanitizeDoc(content);
@@ -42,7 +48,7 @@ export function ArticleEditor({
 }) {
   const data: Omit<ArticleEditorData, "id"> & { id?: string } = article ?? NEW;
   const { draft, update, flush, changed, state, saved } =
-    useDraft<ArticleDraft>("artikel", data);
+    useDraft<ArticleDraft>("artikel", data, isBlank);
   const [cover, setCover] = useState(initialCover);
   const [picking, setPicking] = useState(false);
   const [excerpt, setExcerpt] = useState<string | null>(null);
