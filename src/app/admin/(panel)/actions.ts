@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   changePassword,
@@ -15,7 +15,10 @@ import {
   requestInfo,
   requireSession,
 } from "@/server/auth/session";
+import { AdminInputError } from "@/auth/service";
+import { updateOwnName } from "@/auth/users";
 import { getDb } from "@/server/db";
+import { TAGS } from "@/server/public-content";
 
 export type ActionState = { error?: string; success?: string };
 
@@ -39,6 +42,26 @@ export async function regenerateCodesAction(): Promise<{ codes: string[] }> {
     ip,
   });
   return { codes };
+}
+
+export async function changeNameAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const session = await requireSession();
+  try {
+    const name = await updateOwnName(getDb(), {
+      name: text(formData, "name"),
+      actor: { userId: session.user.id, ip: (await requestInfo()).ip },
+    });
+    // Nama penulis ikut tampil di halaman artikel.
+    updateTag(TAGS.articles);
+    revalidatePath("/admin", "layout");
+    return { success: `Nama sudah diubah menjadi ${name}.` };
+  } catch (error) {
+    if (error instanceof AdminInputError) return { error: error.message };
+    throw error;
+  }
 }
 
 export async function changePasswordAction(

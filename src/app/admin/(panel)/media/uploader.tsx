@@ -46,13 +46,8 @@ export function Uploader() {
   }
 
   return (
-    <div className="border-line rounded-2xl border border-dashed bg-white p-6">
-      <label className="block">
-        <span className="font-semibold">Unggah gambar</span>
-        <span className="text-muted mt-1 block text-[14px]">
-          JPG, PNG, WebP, atau AVIF, maksimal 10 MB per file. Gambar otomatis
-          diperkecil, diubah ke WebP, dan data lokasi foto dihapus.
-        </span>
+    <div className="uploader">
+      <label className={`drop small ${busy ? "busy" : ""}`}>
         <input
           ref={input}
           type="file"
@@ -60,8 +55,13 @@ export function Uploader() {
           multiple
           disabled={busy}
           onChange={(event) => handle(event.target.files)}
-          className="file:bg-brand hover:file:bg-brand-dark mt-4 block w-full text-[14px] file:mr-4 file:rounded-lg file:border-0 file:px-4 file:py-2.5 file:font-semibold file:text-white"
+          className="sr-only"
         />
+        <b>{busy ? "Mengunggah…" : "Unggah gambar"}</b>
+        <span>
+          Bisa beberapa sekaligus, maksimal 10 MB per foto. Ukuran diperkecil
+          dan data lokasi foto dihapus otomatis.
+        </span>
       </label>
       {items.length > 0 ? (
         <ul className="mt-5 space-y-2 text-[14px]">

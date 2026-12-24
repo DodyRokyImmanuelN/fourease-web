@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
-import { PageTitle } from "@/components/admin/page-title";
-import { wideClass } from "@/components/admin/split-view-layout";
+import { ProjectEditor } from "@/components/admin/editor/project-editor";
 import { requireSession } from "@/server/auth/session";
-import { ProjectForm } from "../project-form";
 
-export const metadata: Metadata = { title: "Tambah proyek" };
+export const metadata: Metadata = { title: "Tambah portofolio" };
 
 export default async function NewProjectPage() {
   await requireSession();
+  // Kunci baru setiap dibuka, supaya isian sebelumnya tidak terbawa.
   return (
-    <div className={`space-y-8 ${wideClass}`}>
-      <PageTitle
-        title="Tambah proyek"
-        back={{ href: "/admin/portofolio", label: "Portofolio" }}
-      />
-      <ProjectForm project={null} cover={null} gallery={[]} />
-    </div>
+    <ProjectEditor
+      key={crypto.randomUUID()}
+      project={null}
+      cover={null}
+      gallery={[]}
+    />
   );
 }

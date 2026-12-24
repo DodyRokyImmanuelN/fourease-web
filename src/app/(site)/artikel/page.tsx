@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ArticleCard } from "@/components/public/article-card";
 import { Breadcrumb } from "@/components/public/breadcrumb";
+import { Pagination, paginate } from "@/components/public/pagination";
 import { getArticles } from "@/server/public-content";
 import { ArticleGridSkeleton } from "@/components/skeletons";
 
@@ -45,9 +45,7 @@ async function ArticleList({
   await connection();
   const { halaman } = await searchParams;
   const all = await getArticles();
-  const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
-  const page = Math.min(pages, Math.max(1, Number(halaman) || 1));
-  const articles = all.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const { page, pages, items: articles } = paginate(all, halaman, PER_PAGE);
 
   if (all.length === 0) {
     return (
@@ -63,32 +61,11 @@ async function ArticleList({
           <ArticleCard key={article.slug} article={article} />
         ))}
       </div>
-      {pages > 1 ? (
-        <nav
-          aria-label="Halaman"
-          className="mt-14 flex items-center gap-5 text-[15px]"
-        >
-          {page > 1 ? (
-            <Link
-              href={`/artikel?halaman=${page - 1}`}
-              className="font-semibold hover:underline"
-            >
-              ← Sebelumnya
-            </Link>
-          ) : null}
-          <span className="text-muted">
-            Halaman {page} dari {pages}
-          </span>
-          {page < pages ? (
-            <Link
-              href={`/artikel?halaman=${page + 1}`}
-              className="font-semibold hover:underline"
-            >
-              Berikutnya →
-            </Link>
-          ) : null}
-        </nav>
-      ) : null}
+      <Pagination
+        page={page}
+        pages={pages}
+        href={(n) => (n > 1 ? `/artikel?halaman=${n}` : "/artikel")}
+      />
     </div>
   );
 }

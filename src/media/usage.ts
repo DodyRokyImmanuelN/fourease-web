@@ -63,5 +63,25 @@ export async function mediaUsage(db: Db, mediaId: string): Promise<string[]> {
     .execute();
   used.push(...pages.map((p) => `Halaman "${p.title}"`));
 
+  // Suntingan yang belum diterbitkan juga memakai gambar.
+  for (const [table, label] of [
+    ["articles", "Suntingan artikel"],
+    ["projects", "Suntingan portofolio"],
+  ] as const) {
+    const drafts = await db
+      .selectFrom(table as "articles")
+      .select(sql<string>`coalesce(draft->>'title', title)`.as("title"))
+      .where((eb) =>
+        eb.or([
+          eb(sql`draft::text`, "like", pattern),
+          eb(sql`draft::text`, "like", `%${mediaId}%`),
+        ]),
+      )
+      .execute();
+    used.push(
+      ...drafts.map((row) => `${label} "${row.title || "tanpa judul"}"`),
+    );
+  }
+
   return used;
 }

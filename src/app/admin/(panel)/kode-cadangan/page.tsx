@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { remainingRecoveryCodes } from "@/auth/service";
 import { Alert } from "@/components/admin/ui";
+import { PageTitle } from "@/components/admin/page-title";
 import { requireSession } from "@/server/auth/session";
 import { getDb } from "@/server/db";
 import { RecoveryCodes } from "./recovery-codes";
@@ -21,9 +22,14 @@ export default async function RecoveryCodesPage({
         </Alert>
       ) : null}
       <div>
-        <h1 className="text-[28px] font-bold tracking-[-0.02em]">
-          Kode cadangan
-        </h1>
+        <PageTitle
+          title="Kode cadangan"
+          back={
+            baru || user.mustChangePassword
+              ? undefined
+              : { href: "/admin/lainnya", label: "Lainnya" }
+          }
+        />
         <p className="text-muted mt-2">
           Kode cadangan dipakai untuk login kalau HP hilang atau aplikasi
           authenticator terhapus. Ada 10 kode, masing-masing hanya bisa dipakai

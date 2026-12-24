@@ -43,7 +43,7 @@ export default async function EditPagePage({
       <div className="space-y-6">
         <PageTitle
           title={LEGAL_PAGES[slug].title}
-          back={{ href: "/admin/halaman", label: "Halaman" }}
+          back={{ href: "/admin/halaman", label: "Halaman legal" }}
         />
         {tersimpan ? (
           <Alert tone="success">

@@ -6,6 +6,7 @@ import * as m0004 from "./0004_content";
 import * as m0005 from "./0005_kebijakan_ringkas";
 import * as m0006 from "./0006_syarat_tanpa_lokasi";
 import * as m0007 from "./0007_pilihan_cookie";
+import * as m0008 from "./0008_admin_baru";
 
 /**
  * Daftar migrasi, urut berdasarkan nama. Ditulis manual (bukan dibaca dari folder)
@@ -19,4 +20,5 @@ export const migrations: Record<string, Migration> = {
   "0005_kebijakan_ringkas": m0005,
   "0006_syarat_tanpa_lokasi": m0006,
   "0007_pilihan_cookie": m0007,
+  "0008_admin_baru": m0008,
 };

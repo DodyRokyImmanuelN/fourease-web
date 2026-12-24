@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Pager } from "@/components/admin/list";
+import { PageTitle } from "@/components/admin/page-title";
 import { formatBytes, listMedia } from "@/media/service";
 import { requireSession } from "@/server/auth/session";
 import { getDb } from "@/server/db";
 import { MediaCard } from "./media-card";
 import { Uploader } from "./uploader";
 
-export const metadata: Metadata = { title: "Media" };
+export const metadata: Metadata = { title: "Gambar" };
 
 const PER_PAGE = 24;
 
@@ -23,63 +24,34 @@ export default async function MediaPage({
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-[28px] font-bold tracking-[-0.02em]">Media</h1>
-        <p className="text-muted mt-1">
-          {total} gambar. Isi teks alternatif supaya gambar mudah dipahami
-          pembaca layar dan Google.
-        </p>
-      </div>
-
+    <>
+      <PageTitle
+        title="Gambar"
+        back={{ href: "/admin/lainnya", label: "Lainnya" }}
+        description="Keterangan gambar membantu Google dan pembaca layar."
+      />
       <Uploader />
-
-      {items.length === 0 ? (
-        <p className="text-muted">Belum ada gambar.</p>
-      ) : (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item) => (
-            <MediaCard
-              key={item.id}
-              item={{
-                id: item.id,
-                url: item.url,
-                originalName: item.originalName,
-                alt: item.alt,
-                dimensions: `${item.width}×${item.height}`,
-                size: formatBytes(item.sizeBytes),
-              }}
-            />
-          ))}
-        </ul>
-      )}
-
-      {pages > 1 ? (
-        <nav
-          aria-label="Halaman"
-          className="flex items-center gap-4 text-[14px]"
-        >
-          {page > 1 ? (
-            <Link
-              href={`/admin/media?halaman=${page - 1}`}
-              className="font-medium hover:underline"
-            >
-              ← Sebelumnya
-            </Link>
-          ) : null}
-          <span className="text-muted">
-            Halaman {page} dari {pages}
-          </span>
-          {page < pages ? (
-            <Link
-              href={`/admin/media?halaman=${page + 1}`}
-              className="font-medium hover:underline"
-            >
-              Berikutnya →
-            </Link>
-          ) : null}
-        </nav>
-      ) : null}
-    </div>
+      {items.length === 0 ? <p className="empty">Belum ada gambar.</p> : null}
+      <ul className="media-grid">
+        {items.map((item) => (
+          <MediaCard
+            key={item.id}
+            item={{
+              id: item.id,
+              url: item.url,
+              originalName: item.originalName,
+              alt: item.alt,
+              dimensions: `${item.width}×${item.height}`,
+              size: formatBytes(item.sizeBytes),
+            }}
+          />
+        ))}
+      </ul>
+      <Pager
+        path="/admin/media"
+        list={{ total, pages, page: Math.min(page, pages) }}
+        perPage={PER_PAGE}
+      />
+    </>
   );
 }

@@ -1,20 +1,13 @@
 import type { Metadata } from "next";
-import { PageTitle } from "@/components/admin/page-title";
-import { wideClass } from "@/components/admin/split-view-layout";
+import { ArticleEditor } from "@/components/admin/editor/article-editor";
 import { requireSession } from "@/server/auth/session";
-import { ArticleForm } from "../article-form";
 
 export const metadata: Metadata = { title: "Tulis artikel" };
 
 export default async function NewArticlePage() {
   await requireSession();
+  // Kunci baru setiap dibuka, supaya tulisan sebelumnya tidak terbawa.
   return (
-    <div className={`space-y-8 ${wideClass}`}>
-      <PageTitle
-        title="Tulis artikel"
-        back={{ href: "/admin/artikel", label: "Artikel" }}
-      />
-      <ArticleForm article={null} cover={null} />
-    </div>
+    <ArticleEditor key={crypto.randomUUID()} article={null} cover={null} />
   );
 }

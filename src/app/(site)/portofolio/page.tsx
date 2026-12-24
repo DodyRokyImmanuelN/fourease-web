@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Pagination, paginate } from "@/components/public/pagination";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Breadcrumb, CtaBox } from "@/components/public/breadcrumb";
@@ -14,10 +15,12 @@ import { ProjectGridSkeleton } from "@/components/skeletons";
 export const metadata: Metadata = {
   title: "Portofolio",
   description:
-    "Portofolio Fourease: website, aplikasi, dan sistem internal (kasir, stok, ERP) yang kami buat untuk UMKM dan usaha menengah.",
+    "Portofolio Fourease: website, aplikasi, dan sistem internal (kasir, stok, ERP) yang kami buat untuk UMKM dan perusahaan.",
   alternates: { canonical: "/portofolio" },
   openGraph: { url: "/portofolio" },
 };
+
+const PER_PAGE = 9;
 
 const FILTERS = [
   { value: "", label: "Semua" },
@@ -57,10 +60,24 @@ async function ProjectGrid({
   searchParams: PageProps<"/portofolio">["searchParams"];
 }) {
   await connection();
-  const { kategori } = await searchParams;
+  const { kategori, halaman } = await searchParams;
   const active = typeof kategori === "string" ? kategori : "";
   const all = await getProjects();
-  const projects = active ? all.filter((p) => p.category === active) : all;
+  const {
+    items: projects,
+    page,
+    pages,
+  } = paginate(
+    active ? all.filter((p) => p.category === active) : all,
+    halaman,
+    PER_PAGE,
+  );
+  const pageHref = (n: number) => {
+    const params = new URLSearchParams();
+    if (active) params.set("kategori", active);
+    if (n > 1) params.set("halaman", String(n));
+    return params.size > 0 ? `/portofolio?${params}` : "/portofolio";
+  };
 
   return (
     <div className="content-in">
@@ -124,6 +141,7 @@ async function ProjectGrid({
           ))}
         </div>
       )}
+      <Pagination page={page} pages={pages} href={pageHref} />
     </div>
   );
 }

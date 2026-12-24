@@ -8,7 +8,12 @@ import {
   mediaDir,
   updateMediaAlt,
 } from "@/media/service";
-import { requestInfo, requireSession } from "@/server/auth/session";
+import { isUuid } from "@/content/common";
+import {
+  currentSession,
+  requestInfo,
+  requireSession,
+} from "@/server/auth/session";
 import { getDb } from "@/server/db";
 
 export type MediaActionState = { error?: string; success?: string };
@@ -36,6 +41,29 @@ export async function updateAltAction(
     throw error;
   }
   revalidatePath("/admin/media");
+  return { success: "Tersimpan" };
+}
+
+/** Keterangan foto dari halaman tulis, tanpa formulir. */
+export async function setAltAction(
+  id: string,
+  alt: string,
+): Promise<MediaActionState> {
+  const session = await currentSession();
+  if (!session || session.user.mustChangePassword)
+    return { error: "Sesi habis. Login lagi di tab baru." };
+  if (!isUuid(id)) return { error: "Gambar tidak ditemukan." };
+  try {
+    await updateMediaAlt(getDb(), {
+      id,
+      alt: String(alt),
+      userId: session.user.id,
+      ip: (await requestInfo()).ip,
+    });
+  } catch (error) {
+    if (error instanceof MediaInputError) return { error: error.message };
+    throw error;
+  }
   return { success: "Tersimpan" };
 }
 

@@ -11,6 +11,7 @@ import {
   listAuditLog,
   resetUserPassword,
   setUserDisabled,
+  updateOwnName,
   updateUserRole,
 } from "@/auth/users";
 import type { Db } from "@/db/create-db";
@@ -18,13 +19,17 @@ import { up as hapusLokasi } from "@/db/migrations/0006_syarat_tanpa_lokasi";
 import { startTestDatabase } from "@/db/test-database";
 import { deleteMedia, saveMedia, type MediaItem } from "@/media/service";
 import {
-  deleteArticle,
+  getArticleEditor,
   getPublishedArticle,
+  listArticlesAdmin,
   listPublishedArticles,
+  publishArticle,
   saveArticle,
+  saveArticleDraft,
 } from "./articles";
 import { ContentInputError, slugify } from "./common";
 import {
+  excerptFrom,
   mediaFilesIn,
   plainText,
   readingMinutes,
@@ -33,16 +38,29 @@ import {
   type Doc,
 } from "./doc";
 import {
+  DraftConflictError,
+  discardDraft,
+  moveToTrash,
+  restoreFromTrash,
+  unpublish,
+} from "./drafts";
+import {
   deleteFaq,
   listFaqs,
   listPublishedFaqs,
-  moveFaq,
+  reorderFaqs,
   saveFaq,
 } from "./faqs";
 import { currentVersion, listVersions, saveVersion } from "./pages";
 import {
+  getProjectEditor,
+  listProjectsAdmin,
   listPublishedProjects,
+  publishProject,
+  reorderProjects,
   saveProject,
+  saveProjectDraft,
+  setHomeProject,
   type ProjectInput,
 } from "./projects";
 
@@ -186,6 +204,8 @@ describe("slug dan isi tulisan", () => {
     };
     expect(readingMinutes(doc)).toBe(3);
     expect(plainText(doc).startsWith("kata kata")).toBe(true);
+    expect(excerptFrom(doc).length).toBeLessThanOrEqual(161);
+    expect(excerptFrom(doc).endsWith("kata…")).toBe(true);
     expect(mediaFilesIn(doc)).toEqual([
       "58840d2c-96ed-4e81-92f2-c068197093bf.webp",
     ]);
@@ -351,7 +371,197 @@ describe("konten di database", () => {
       userId: adminId,
     });
     expect(await getPublishedArticle(db, "tips-stok")).toBeNull();
-    expect(await deleteArticle(db, { id, userId: adminId })).toBe(true);
+    expect(
+      await moveToTrash(db, "articles", { id, actor: { userId: adminId } }),
+    ).toBe(true);
+    expect(await getArticleEditor(db, id)).toBeNull();
+  });
+
+  const paragraph = (text: string): Doc => ({
+    type: "doc",
+    content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+  });
+
+  it("artikel: simpan otomatis tidak mengubah yang tayang sampai diterbitkan", async () => {
+    const actor = { userId: adminId };
+    const draft = {
+      title: "Buka Cabang",
+      slug: "",
+      excerpt: "",
+      content: paragraph("Isi pertama."),
+      coverMediaId: null as string | null,
+    };
+    const first = await saveArticleDraft(db, { revision: 0, draft, actor });
+    expect(await listPublishedArticles(db)).toEqual([]);
+    await expect(publishArticle(db, { ...first, actor })).rejects.toThrow(
+      /foto sampul/,
+    );
+
+    let saved = await saveArticleDraft(db, {
+      ...first,
+      draft: { ...draft, coverMediaId: cover.id },
+      actor,
+    });
+    // Halaman lain yang masih memegang revisi lama tidak boleh menimpa.
+    await expect(
+      saveArticleDraft(db, { ...first, draft, actor }),
+    ).rejects.toBeInstanceOf(DraftConflictError);
+    await expect(
+      publishArticle(db, { ...first, actor }),
+    ).rejects.toBeInstanceOf(DraftConflictError);
+
+    expect(await publishArticle(db, { ...saved, actor })).toBe("buka-cabang");
+    const live = await getPublishedArticle(db, "buka-cabang");
+    expect(live).toMatchObject({
+      title: "Buka Cabang",
+      excerpt: "Isi pertama.",
+      cover: { url: cover.url },
+    });
+
+    const editor = (await getArticleEditor(db, saved.id))!;
+    expect(editor).toMatchObject({ live: true, changed: false });
+    saved = await saveArticleDraft(db, {
+      id: saved.id,
+      revision: editor.revision,
+      draft: { ...editor.draft, title: "Judul baru" },
+      actor,
+    });
+    expect(saved.changed).toBe(true);
+    const still = await getPublishedArticle(db, "buka-cabang");
+    expect(still?.title).toBe("Buka Cabang");
+    expect(still?.updatedAt).toEqual(live?.updatedAt);
+    const list = await listArticlesAdmin(db, {
+      page: 1,
+      perPage: 10,
+      query: "judul BARU",
+    });
+    expect(list.items).toMatchObject([{ live: true, changed: true }]);
+
+    // Mengembalikan isi seperti semula berarti tidak ada perubahan lagi.
+    saved = await saveArticleDraft(db, {
+      ...saved,
+      draft: editor.draft,
+      actor,
+    });
+    expect(saved.changed).toBe(false);
+
+    saved = await saveArticleDraft(db, {
+      ...saved,
+      draft: { ...editor.draft, title: "Dibuang" },
+      actor,
+    });
+    await discardDraft(db, "articles", saved.id);
+    expect((await getArticleEditor(db, saved.id))?.draft.title).toBe(
+      "Buka Cabang",
+    );
+
+    await moveToTrash(db, "articles", { id: saved.id, actor });
+    expect(await getPublishedArticle(db, "buka-cabang")).toBeNull();
+    expect(
+      await restoreFromTrash(db, "articles", { id: saved.id, actor }),
+    ).toBe(true);
+    expect((await getPublishedArticle(db, "buka-cabang"))?.title).toBe(
+      "Buka Cabang",
+    );
+
+    // Judul yang sama mendapat alamat sendiri.
+    const twin = await saveArticleDraft(db, {
+      revision: 0,
+      draft: { ...draft, coverMediaId: cover.id },
+      actor,
+    });
+    expect(await publishArticle(db, { ...twin, actor })).toBe("buka-cabang-2");
+    await unpublish(db, "articles", { id: twin.id, actor });
+    expect(await getPublishedArticle(db, "buka-cabang-2")).toBeNull();
+  });
+
+  it("artikel: daftar admin dibagi per halaman", async () => {
+    const actor = { userId: adminId };
+    for (let n = 1; n <= 11; n++)
+      await saveArticleDraft(db, {
+        revision: 0,
+        draft: { title: `Halaman 100% ${n}`, content: null },
+        actor,
+      });
+    const options = { perPage: 10, query: "100%" };
+    const one = await listArticlesAdmin(db, { ...options, page: 1 });
+    expect(one).toMatchObject({ total: 11, pages: 2, page: 1 });
+    expect(one.items).toHaveLength(10);
+    const last = await listArticlesAdmin(db, { ...options, page: 99 });
+    expect(last.page).toBe(2);
+    expect(last.items).toHaveLength(1);
+    expect(last.items[0]?.missing).toEqual(["foto sampul", "isi tulisan"]);
+  });
+
+  it("portofolio: terbitkan draft, urutan, dan satu pilihan beranda", async () => {
+    const actor = { userId: adminId };
+    const saved = await saveProjectDraft(db, {
+      revision: 0,
+      draft: {
+        title: "Website Sekolah",
+        summary: "Profil dan pendaftaran siswa.",
+        category: "website",
+        features: ["Pendaftaran online", "  "],
+        coverMediaId: cover.id,
+        galleryIds: [photo.id, "bukan-id"],
+      },
+      actor,
+    });
+    await expect(
+      setHomeProject(db, { id: saved.id, actor }),
+    ).rejects.toBeInstanceOf(ContentInputError);
+    expect(await publishProject(db, { ...saved, actor })).toBe(
+      "website-sekolah",
+    );
+    let live = await listPublishedProjects(db);
+    expect(live[0]).toMatchObject({
+      slug: "website-sekolah",
+      features: ["Pendaftaran online"],
+      gallery: [{ url: photo.url }],
+    });
+
+    const all = await listProjectsAdmin(db, { page: 1, perPage: 10 });
+    const ids = all.items.map((item) => item.id).reverse();
+    await reorderProjects(db, { ids, actor });
+    live = await listPublishedProjects(db);
+    expect(live.at(-1)?.slug).toBe("website-sekolah");
+
+    for (const id of ids) await setHomeProject(db, { id, actor });
+    live = await listPublishedProjects(db);
+    expect(live.filter((p) => p.onHome).map((p) => p.slug)).toEqual([
+      "website-sekolah",
+    ]);
+    await moveToTrash(db, "projects", { id: saved.id, actor });
+    await restoreFromTrash(db, "projects", { id: saved.id, actor });
+    expect(await getProjectEditor(db, saved.id)).toMatchObject({
+      onHome: true,
+      live: true,
+    });
+  });
+
+  it("gambar di suntingan yang belum terbit ikut terlindungi", async () => {
+    const png = await sharp({
+      create: { width: 40, height: 40, channels: 3, background: "#fff" },
+    })
+      .png()
+      .toBuffer();
+    const image = await saveMedia(db, dir, {
+      data: png,
+      originalName: "draf.png",
+      alt: "",
+      userId: adminId,
+    });
+    await saveArticleDraft(db, {
+      revision: 0,
+      draft: { title: "Pakai foto", coverMediaId: image.id },
+      actor: { userId: adminId },
+    });
+    expect(
+      await deleteMedia(db, dir, { id: image.id, userId: adminId }),
+    ).toMatchObject({
+      kind: "in_use",
+      usedBy: ['Suntingan artikel "Pakai foto"'],
+    });
   });
 
   it("halaman legal: versi awal ada, versi baru ditambah, riwayat tidak bisa diubah", async () => {
@@ -432,9 +642,10 @@ describe("konten di database", () => {
     });
     let all = await listFaqs(db);
     expect(all.at(-1)?.id).toBe(id);
-    await moveFaq(db, { id, direction: -1, userId: adminId });
+    await reorderFaqs(db, [id]);
     all = await listFaqs(db);
-    expect(all.at(-2)?.id).toBe(id);
+    expect(all[0]?.id).toBe(id);
+    expect(all).toHaveLength(7);
     await saveFaq(db, {
       id,
       question: "Bisa cicil?",
@@ -523,6 +734,11 @@ describe("konten di database", () => {
     await expect(
       updateUserRole(db, { id, role: "editor", actor: { userId: adminId } }),
     ).rejects.toThrow();
+
+    expect(await updateOwnName(db, { name: "  Dody   Roky ", actor })).toBe(
+      "Dody Roky",
+    );
+    await expect(updateOwnName(db, { name: " ", actor })).rejects.toThrow();
 
     const log = await listAuditLog(db, 50);
     expect(log.map((entry) => entry.action)).toEqual(

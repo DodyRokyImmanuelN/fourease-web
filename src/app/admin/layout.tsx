@@ -1,5 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
+import "./admin.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+};
 
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s | Admin Fourease" },
@@ -12,7 +19,7 @@ export const metadata: Metadata = {
  */
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <div className="bg-sand min-h-screen">
+    <div className="admin min-h-screen">
       <Suspense
         fallback={
           <p className="text-muted p-10 text-center text-[15px]">Memuat...</p>

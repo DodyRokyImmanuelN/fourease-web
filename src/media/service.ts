@@ -165,6 +165,26 @@ export async function getMedia(db: Db, id: string): Promise<MediaItem | null> {
   return row ? toItem(row) : null;
 }
 
+/** Data secukupnya untuk menampilkan foto, urut sesuai daftar id. */
+export async function getMediaThumbs(
+  db: Db,
+  ids: (string | null)[],
+): Promise<{ id: string; url: string; alt: string }[]> {
+  const wanted = ids.filter((id) => id !== null);
+  if (wanted.length === 0) return [];
+  const rows = await db
+    .selectFrom("media")
+    .select(["id", "file_name", "alt"])
+    .where("id", "in", wanted)
+    .execute();
+  return wanted.flatMap((id) => {
+    const row = rows.find((r) => r.id === id);
+    return row
+      ? [{ id: row.id, url: mediaUrl(row.file_name), alt: row.alt }]
+      : [];
+  });
+}
+
 export async function updateMediaAlt(
   db: Db,
   input: { id: string; alt: string; userId: string; ip?: string | null },

@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     template: "%s | Fourease",
   },
   description:
-    "Fourease adalah software house yang membuat website, aplikasi web dan mobile, serta sistem internal seperti kasir, stok, ERP, dan HRIS untuk UMKM dan usaha menengah.",
+    "Fourease adalah software house yang membuat website, aplikasi web dan mobile, serta sistem internal seperti kasir, stok, ERP, dan HRIS untuk UMKM dan perusahaan.",
   applicationName: SITE_NAME,
   openGraph: {
     type: "website",

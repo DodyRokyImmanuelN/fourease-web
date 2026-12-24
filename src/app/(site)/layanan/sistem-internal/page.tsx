@@ -12,7 +12,7 @@ const PAGE_PATH = "/layanan/sistem-internal";
 export const metadata: Metadata = {
   title: "Sistem Internal untuk Usaha",
   description:
-    "Kasir, stok, pembelian, CRM, dan HRIS dalam satu sistem yang dibuat mengikuti alur kerja usaha Anda. Dikerjakan oleh Fourease, software house untuk UMKM dan usaha menengah.",
+    "Kasir, stok, pembelian, CRM, dan HRIS dalam satu sistem yang dibuat mengikuti alur kerja usaha Anda. Dikerjakan oleh Fourease, software house untuk UMKM dan perusahaan.",
   alternates: { canonical: PAGE_PATH },
   openGraph: { url: PAGE_PATH },
 };

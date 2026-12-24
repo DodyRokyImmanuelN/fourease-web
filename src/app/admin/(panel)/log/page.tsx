@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Pager } from "@/components/admin/list";
 import { PageTitle } from "@/components/admin/page-title";
-import { listAuditLog } from "@/auth/users";
+import { countAuditLog, listAuditLog } from "@/auth/users";
 import { requireAdminRole } from "@/server/auth/session";
 import { getDb } from "@/server/db";
 
@@ -20,6 +21,7 @@ const LABELS: Record<string, string> = {
   "password.reset_by_server": "Reset password (server)",
   "sessions.revoked": "Keluarkan perangkat lain",
   "user.created": "Buat akun",
+  "user.renamed": "Ganti nama",
   "user.role_changed": "Ubah peran",
   "user.disabled": "Nonaktifkan akun",
   "user.enabled": "Aktifkan akun",
@@ -31,20 +33,35 @@ const LABELS: Record<string, string> = {
   "media.alt_updated": "Ubah teks alternatif",
   "media.deleted": "Hapus gambar",
   "project.created": "Tambah portofolio",
-  "project.updated": "Ubah portofolio",
+  "project.updated": "Terbitkan portofolio",
   "project.deleted": "Hapus portofolio",
+  "project.restored": "Kembalikan portofolio",
+  "project.unpublished": "Turunkan portofolio",
+  "project.reordered": "Ubah urutan portofolio",
+  "project.on_home": "Pilih portofolio di beranda",
   "article.created": "Tulis artikel",
-  "article.updated": "Ubah artikel",
+  "article.updated": "Terbitkan artikel",
   "article.deleted": "Hapus artikel",
+  "article.restored": "Kembalikan artikel",
+  "article.unpublished": "Turunkan artikel",
   "page.updated": "Ubah halaman",
   "faq.created": "Tambah FAQ",
   "faq.updated": "Ubah FAQ",
   "faq.deleted": "Hapus FAQ",
 };
 
-export default async function AuditLogPage() {
+const PER_PAGE = 50;
+
+export default async function AuditLogPage({
+  searchParams,
+}: PageProps<"/admin/log">) {
   await requireAdminRole();
-  const entries = await listAuditLog(getDb(), 300);
+  const { halaman } = await searchParams;
+  const db = getDb();
+  const total = await countAuditLog(db);
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const page = Math.min(pages, Math.max(1, Math.trunc(Number(halaman)) || 1));
+  const entries = await listAuditLog(db, PER_PAGE, (page - 1) * PER_PAGE);
   const format = new Intl.DateTimeFormat("id-ID", {
     dateStyle: "medium",
     timeStyle: "medium",
@@ -54,9 +71,10 @@ export default async function AuditLogPage() {
     <div className="space-y-8">
       <PageTitle
         title="Log aktivitas"
-        description="300 aktivitas terakhir. Log tidak bisa diubah atau dihapus dari website."
+        back={{ href: "/admin/lainnya", label: "Lainnya" }}
+        description="Riwayat perubahan dan login. Tidak bisa diubah atau dihapus."
       />
-      <div className="border-line overflow-x-auto rounded-2xl border bg-white">
+      <div className="border-line overflow-x-auto border-t">
         <table className="w-full text-left text-[13px]">
           <thead className="text-muted border-line border-b">
             <tr>
@@ -89,6 +107,11 @@ export default async function AuditLogPage() {
           </tbody>
         </table>
       </div>
+      <Pager
+        path="/admin/log"
+        list={{ total, page, pages }}
+        perPage={PER_PAGE}
+      />
     </div>
   );
 }
