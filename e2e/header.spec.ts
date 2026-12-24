@@ -87,3 +87,50 @@ test("tautan menu ke bagian halaman tetap berfungsi saat ditekan lagi", async ({
   await openSection();
   await expect(section).toBeInViewport();
 });
+
+test("pindah antar halaman dari menu selalu berhenti di tempat yang benar", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const isMobile = (page.viewportSize()?.width ?? 0) < 1024;
+
+  async function open(name: string) {
+    if (isMobile) await page.getByRole("button", { name: "Buka menu" }).click();
+    await page
+      .getByRole("navigation", {
+        name: isMobile ? "Menu" : "Navigasi utama",
+        exact: true,
+      })
+      .getByRole("link", { name })
+      .click();
+  }
+  const toBottom = () =>
+    page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+    );
+  const scrollY = () => page.evaluate(() => window.scrollY);
+  const faqTop = () =>
+    page
+      .locator("#faq")
+      .filter({ visible: true })
+      .evaluate((element) => element.getBoundingClientRect().top);
+
+  for (let round = 0; round < 2; round++) {
+    await open("Artikel");
+    await expect(page).toHaveURL(/\/artikel$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Artikel" }),
+    ).toBeInViewport();
+    await expect.poll(scrollY).toBe(0);
+    await toBottom();
+
+    await open("FAQ");
+    await expect(page).toHaveURL(/#faq$/);
+    await expect.poll(faqTop).toBeLessThan(200);
+    await expect.poll(faqTop).toBeGreaterThanOrEqual(0);
+    await toBottom();
+    await open("FAQ");
+    await expect.poll(faqTop).toBeGreaterThanOrEqual(0);
+    await toBottom();
+  }
+});

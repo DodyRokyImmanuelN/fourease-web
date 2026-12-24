@@ -23,7 +23,9 @@ export default function SiteLayout({
       <SiteFooter />
       <WhatsAppButton />
       <ScrollState />
-      <AnchorScroll />
+      <Suspense>
+        <AnchorScroll />
+      </Suspense>
       {metaPixelId && (
         <>
           <CookieBanner />
