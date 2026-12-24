@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { AnchorScroll } from "@/components/anchor-scroll";
+import { CookieBanner } from "@/components/cookie-banner";
 import { MetaPixel } from "@/components/meta-pixel";
 import { ScrollState } from "@/components/scroll-state";
 import { SiteFooter } from "@/components/site-footer";
@@ -21,10 +23,14 @@ export default function SiteLayout({
       <SiteFooter />
       <WhatsAppButton />
       <ScrollState />
+      <AnchorScroll />
       {metaPixelId && (
-        <Suspense fallback={null}>
-          <MetaPixel pixelId={metaPixelId} />
-        </Suspense>
+        <>
+          <CookieBanner />
+          <Suspense fallback={null}>
+            <MetaPixel pixelId={metaPixelId} />
+          </Suspense>
+        </>
       )}
     </>
   );

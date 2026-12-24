@@ -5,11 +5,11 @@ test("beranda punya deskripsi, canonical, dan data terstruktur", async ({
 }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(
-    "Fourease | Jasa Pembuatan Website & Aplikasi di Pekanbaru",
+    "Fourease | Jasa Pembuatan Website, Aplikasi & Sistem Internal",
   );
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    /Pekanbaru/,
+    /software house/,
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",

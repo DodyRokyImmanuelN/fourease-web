@@ -1,6 +1,11 @@
 import { z } from "zod";
 
 export const SERVICES = [
+  "Point of Sale (POS)",
+  "ERP",
+  "CRM",
+  "HRIS",
+  "LMS",
   "Website & Company Profile",
   "Aplikasi Web & Mobile",
   "Sistem Internal",

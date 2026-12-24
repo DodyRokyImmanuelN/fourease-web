@@ -37,9 +37,7 @@ export default function PortfolioPage({
           Portofolio
         </h1>
         <p className="text-muted mt-3 max-w-[640px]">
-          Proyek yang sudah kami kerjakan. Nama klien disamarkan, tampilan
-          didesain ulang dari sistem aslinya, dan semua data di gambar adalah
-          data contoh.
+          Sistem dan website yang sudah kami kerjakan.
         </p>
         <Suspense fallback={<ProjectGridSkeleton />}>
           <ProjectGrid searchParams={searchParams} />

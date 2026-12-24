@@ -12,7 +12,7 @@ const PAGE_PATH = "/layanan/sistem-internal";
 export const metadata: Metadata = {
   title: "Sistem Internal untuk Usaha",
   description:
-    "Kasir, stok, pembelian, CRM, dan HRIS dalam satu sistem yang dibuat mengikuti alur kerja usaha Anda. Dikerjakan oleh Fourease, software house di Pekanbaru.",
+    "Kasir, stok, pembelian, CRM, dan HRIS dalam satu sistem yang dibuat mengikuti alur kerja usaha Anda. Dikerjakan oleh Fourease, software house untuk UMKM dan usaha menengah.",
   alternates: { canonical: PAGE_PATH },
   openGraph: { url: PAGE_PATH },
 };
@@ -259,8 +259,7 @@ export default function SistemInternalPage() {
               </h3>
               <p className="text-muted mt-3">
                 Aplikasi kasir dan stok apotek dengan stok per batch, pengingat
-                kedaluwarsa, shift kasir, dan laporan laba. Nama klien
-                disamarkan dan tampilan didesain ulang dengan data contoh.
+                kedaluwarsa, shift kasir, dan laporan laba.
               </p>
               <Link
                 href="/#portofolio"

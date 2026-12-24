@@ -1,4 +1,15 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/** Isi formulir sampai langkah kontak. */
+async function fillUntilContact(page: Page) {
+  const kontak = page.locator("#kontak");
+  await kontak.getByRole("button", { name: "HRIS" }).click();
+  await kontak
+    .getByLabel("Berapa orang timnya")
+    .fill("Tim 12 orang, absennya masih ditulis di buku.");
+  await kontak.getByRole("button", { name: "Lanjut isi kontak" }).click();
+  return kontak;
+}
 
 test("beranda terbuka dengan judul Fourease dan bahasa Indonesia", async ({
   page,
@@ -10,53 +21,70 @@ test("beranda terbuka dengan judul Fourease dan bahasa Indonesia", async ({
   await expect(page.locator("html")).toHaveAttribute("lang", "id");
 });
 
-test("hero menampilkan judul dan tombol konsultasi", async ({ page }) => {
+test("hero menampilkan judul dan tombol ke formulir", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "usaha Anda",
+    "kebutuhan Anda",
   );
   await expect(
-    page.getByRole("link", { name: "Konsultasi Sekarang" }),
+    page.getByRole("link", { name: "Konsultasi gratis" }),
   ).toHaveAttribute("href", "#kontak");
 });
 
-test("section layanan menampilkan tiga layanan", async ({ page }) => {
+test("contoh kasir: barang yang ditekan menambah total dan mengurangi stok", async ({
+  page,
+}) => {
   await page.goto("/");
   const layanan = page.locator("#layanan");
+  await layanan.getByRole("button", { name: /Kopi hitam/ }).click();
+  await layanan.getByRole("button", { name: /Cappuccino/ }).click();
+  await expect(layanan.getByRole("tabpanel")).toContainText("Rp 39.000");
   await expect(
-    layanan.getByRole("heading", { level: 2, name: "Layanan Kami" }),
-  ).toBeVisible();
-  await expect(layanan.getByRole("heading", { level: 3 })).toHaveCount(3);
-  await expect(
-    layanan.getByRole("link", { name: /Sistem Internal/ }),
-  ).toHaveAttribute("href", "/layanan/sistem-internal");
+    layanan.getByRole("button", { name: /Kopi hitam/ }),
+  ).toContainText("Sisa 23");
 });
 
-test("section portofolio menampilkan dua proyek", async ({ page }) => {
+test("semua contoh sistem bisa dibuka", async ({ page }) => {
   await page.goto("/");
-  const portofolio = page.locator("#portofolio");
-  await expect(portofolio.getByRole("article")).toHaveCount(2);
-  await expect(
-    portofolio.getByRole("heading", { name: "Sistem Kasir Apotek" }),
-  ).toBeVisible();
+  const layanan = page.locator("#layanan");
+  for (const [tab, title] of [
+    ["ERP", "Enterprise Resource Planning"],
+    ["CRM", "Customer Relationship Management"],
+    ["HRIS", "Human Resource Information System"],
+    ["LMS", "Learning Management System"],
+    ["Website", "Company Profile"],
+    ["POS", "Point of Sale"],
+  ]) {
+    await layanan.getByRole("tab", { name: tab }).click();
+    await expect(
+      layanan.getByRole("heading", { level: 3, name: title }),
+    ).toBeVisible();
+  }
 });
 
-test("section tentang menampilkan empat alasan", async ({ page }) => {
+test("tombol di contoh sistem membuka formulir dengan pilihan yang sama", async ({
+  page,
+}) => {
   await page.goto("/");
-  const tentang = page.locator("#tentang");
-  await expect(tentang.getByRole("heading", { level: 2 })).toContainText(
-    "Tim kecil",
+  await page.locator("#layanan").getByRole("tab", { name: "CRM" }).click();
+  await page.getByRole("link", { name: "Mau yang seperti ini" }).click();
+
+  const kontak = page.locator("#kontak");
+  await expect(kontak).toBeInViewport();
+  await expect(kontak.getByRole("button", { name: "CRM" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
   );
-  await expect(tentang.getByRole("listitem")).toHaveCount(4);
+  await expect(kontak.locator('input[name="layanan"]')).toHaveValue("CRM");
 });
 
-test("section proses kerja menampilkan enam tahap", async ({ page }) => {
+test("section portofolio menautkan ke studi kasus", async ({ page }) => {
   await page.goto("/");
-  const proses = page.locator("#proses");
-  await expect(proses.getByRole("listitem")).toHaveCount(6);
   await expect(
-    proses.getByRole("heading", { name: "Konsultasi" }),
-  ).toBeVisible();
+    page
+      .locator("#portofolio")
+      .getByRole("link", { name: "Lihat studi kasus" }),
+  ).toHaveAttribute("href", "/portofolio/erp-gudang-ekspor-impor");
 });
 
 test("FAQ bisa dibuka dan ditutup", async ({ page }) => {
@@ -70,27 +98,31 @@ test("FAQ bisa dibuka dan ditutup", async ({ page }) => {
   await expect(kedua).toHaveAttribute("open", "");
 });
 
-test("section kontak menampilkan formulir lengkap", async ({ page }) => {
-  await page.goto("/");
-  const kontak = page.locator("#kontak");
-  await expect(kontak.getByLabel("Nama", { exact: true })).toBeVisible();
-  await expect(kontak.getByLabel("Ceritakan kebutuhan Anda")).toBeVisible();
-  await expect(
-    kontak.getByRole("button", { name: "Kirim Permintaan Konsultasi" }),
-  ).toBeVisible();
-  await expect(
-    kontak.getByRole("link", { name: /Chat WhatsApp/ }),
-  ).toHaveAttribute("href", /wa\.me/);
-});
-
-test("formulir kontak menampilkan kesalahan jika isian belum lengkap", async ({
+test("formulir: pilihan bisa diganti tanpa kehilangan cerita", async ({
   page,
 }) => {
   await page.goto("/");
   const kontak = page.locator("#kontak");
-  await kontak
-    .getByRole("button", { name: "Kirim Permintaan Konsultasi" })
-    .click();
+  await kontak.getByRole("button", { name: "ERP" }).click();
+  await kontak.locator("#cerita").fill("Masih dicatat di buku tulis.");
+  await kontak.getByRole("button", { name: "HRIS" }).click();
+  await expect(kontak.getByLabel("Berapa orang timnya")).toHaveValue(
+    "Masih dicatat di buku tulis.",
+  );
+  await expect(kontak.locator('input[name="layanan"]')).toHaveValue("HRIS");
+});
+
+test("formulir menampilkan kesalahan jika isian belum lengkap", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const kontak = page.locator("#kontak");
+  await kontak.getByRole("button", { name: "HRIS" }).click();
+  await kontak.getByRole("button", { name: "Lanjut isi kontak" }).click();
+  await expect(kontak.getByText(/Ceritakan sedikit lagi/)).toBeVisible();
+
+  await fillUntilContact(page);
+  await kontak.getByRole("button", { name: "Kirim", exact: true }).click();
   await expect(
     kontak.getByText("Isi nama Anda (minimal 2 huruf)"),
   ).toBeVisible();
@@ -100,25 +132,12 @@ test("formulir kontak menampilkan kesalahan jika isian belum lengkap", async ({
   );
 });
 
-test("formulir kontak terkirim jika isian lengkap", async ({ page }) => {
+test("formulir terkirim jika isian lengkap", async ({ page }) => {
   await page.goto("/");
-  const kontak = page.locator("#kontak");
+  const kontak = await fillUntilContact(page);
   await kontak.getByLabel("Nama", { exact: true }).fill("Budi Santoso");
-  await kontak.getByLabel("Nomor WhatsApp atau email").fill("081234567890");
-  await kontak
-    .getByLabel("Ceritakan kebutuhan Anda")
-    .fill("Stok di gudang sering tidak cocok dengan catatan kasir.");
+  await kontak.getByLabel("WhatsApp atau email").fill("081234567890");
   await kontak.getByRole("checkbox").check();
-  await kontak
-    .getByRole("button", { name: "Kirim Permintaan Konsultasi" })
-    .click();
-  await expect(kontak.getByRole("status")).toContainText("Terima kasih");
-});
-
-test("gambar portofolio tampil setelah di-scroll", async ({ page }) => {
-  await page.goto("/");
-  const gambar = page.locator("#portofolio [data-reveal]").first();
-  await expect(gambar).toHaveAttribute("data-reveal", "armed");
-  await gambar.scrollIntoViewIfNeeded();
-  await expect(gambar).toHaveAttribute("data-reveal", "in");
+  await kontak.getByRole("button", { name: "Kirim", exact: true }).click();
+  await expect(kontak.getByRole("status")).toContainText("Terima kasih, Budi");
 });

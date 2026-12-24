@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-test("header menampilkan logo dan tombol Hubungi Kami", async ({ page }) => {
+test("header menampilkan logo dan tombol Konsultasi", async ({ page }) => {
   await page.goto("/");
   const header = page.getByRole("banner");
   await expect(header.getByRole("img", { name: "Fourease" })).toBeVisible();
   await expect(
-    header.getByRole("link", { name: "Hubungi Kami", includeHidden: true }),
+    header.getByRole("link", { name: "Konsultasi", includeHidden: true }),
   ).toHaveAttribute("href", "/#kontak");
 });
 
@@ -57,4 +57,33 @@ test("menu HP tertutup saat menekan di luar menu", async ({ page }) => {
   await page.mouse.click(box.width / 2, box.y + box.height + 20);
   await expect(menu).toBeHidden();
   await expect(page).toHaveURL(/\/$/);
+});
+
+test("tautan menu ke bagian halaman tetap berfungsi saat ditekan lagi", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const isMobile = (page.viewportSize()?.width ?? 0) < 1024;
+  const section = page.locator("#layanan");
+
+  async function openSection() {
+    if (isMobile) await page.getByRole("button", { name: "Buka menu" }).click();
+    await page
+      .getByRole("navigation", {
+        name: isMobile ? "Menu" : "Navigasi utama",
+        exact: true,
+      })
+      .getByRole("link", { name: "Layanan" })
+      .click();
+  }
+
+  await openSection();
+  await expect(section).toBeInViewport();
+  await page.evaluate(() =>
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+  );
+  await expect(section).not.toBeInViewport();
+
+  await openSection();
+  await expect(section).toBeInViewport();
 });

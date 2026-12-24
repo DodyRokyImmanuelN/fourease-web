@@ -14,6 +14,7 @@ import {
   updateUserRole,
 } from "@/auth/users";
 import type { Db } from "@/db/create-db";
+import { up as hapusLokasi } from "@/db/migrations/0006_syarat_tanpa_lokasi";
 import { startTestDatabase } from "@/db/test-database";
 import { deleteMedia, saveMedia, type MediaItem } from "@/media/service";
 import {
@@ -395,6 +396,30 @@ describe("konten di database", () => {
     await expect(
       sql`update web.page_versions set note = 'x'`.execute(db),
     ).rejects.toThrow(/permission denied/);
+  });
+
+  it("migrasi 0006 menghapus lokasi dari versi terakhir Syarat & Ketentuan", async () => {
+    const paragraph = (text: string): Doc => ({
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+    });
+    await saveVersion(db, {
+      slug: "syarat-ketentuan",
+      content: paragraph(
+        "Penyedia jasa yang berkedudukan di Pekanbaru, Riau, selaku pengelola. Suntingan admin. Melalui Pengadilan Negeri Pekanbaru, kecuali diatur lain.",
+      ),
+      note: "Versi lama",
+      userId: adminId,
+    });
+    await hapusLokasi(db);
+    const now = await currentVersion(db, "syarat-ketentuan");
+    expect(plainText(now!.content)).toContain(
+      "Penyedia jasa selaku pengelola. Suntingan admin. Melalui pengadilan negeri yang berwenang, kecuali diatur lain.",
+    );
+
+    const count = (await listVersions(db, "syarat-ketentuan")).length;
+    await hapusLokasi(db);
+    expect(await listVersions(db, "syarat-ketentuan")).toHaveLength(count);
   });
 
   it("FAQ: 6 bawaan, tambah, sembunyikan, pindah urutan, hapus", async () => {

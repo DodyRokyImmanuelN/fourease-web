@@ -18,13 +18,11 @@ test("halaman sistem internal terbuka dan lengkap", async ({ page }) => {
   ).toHaveCount(6);
 });
 
-test("kartu Sistem Internal di beranda membuka halaman layanan", async ({
-  page,
-}) => {
+test("footer membuka halaman layanan sistem internal", async ({ page }) => {
   await page.goto("/");
   await page
-    .locator("#layanan")
-    .getByRole("link", { name: /Sistem Internal/ })
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Sistem Internal" })
     .click();
   await expect(page).toHaveURL(/\/layanan\/sistem-internal$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(

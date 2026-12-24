@@ -1,54 +1,42 @@
 import { ContactForm } from "@/components/home/contact-form";
-import { MarkO } from "@/components/mark-o";
+import { CloverIcon } from "@/components/home/system-strip";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { getSiteConfig } from "@/server/site-config";
 
+const nextSteps = [
+  "Kami balas maksimal 1x24 jam di hari kerja",
+  "Ngobrol soal kebutuhan Anda",
+  "Anda terima rancangan dan rincian biaya",
+];
+
 export function Contact() {
-  const { whatsappNumber, contactEmail } = getSiteConfig();
-  const whatsappUrl = buildWhatsAppUrl(
-    whatsappNumber,
-    "Halo Fourease, saya ingin konsultasi.",
-  );
+  const { whatsappNumber } = getSiteConfig();
 
   return (
-    <section
-      id="kontak"
-      className="bg-sand scroll-mt-20 px-6 pt-24 pb-28 md:px-8"
-    >
-      <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-18">
+    <section id="kontak" className="contact">
+      <div className="contact-inner">
         <div>
-          <h2 className="text-[clamp(32px,3.4vw,46px)] leading-[1.12] font-bold tracking-[-0.025em]">
-            Konsultasikan kebutuhan Anda
-          </h2>
-          <p className="text-muted mt-3.5 max-w-[420px]">
-            Isi formulir berikut. Admin kami akan menghubungi Anda paling lambat
-            1x24 jam di hari kerja untuk menjadwalkan konsultasi.
-          </p>
-          <ul className="mt-8 flex flex-col gap-3.5">
-            <li className="flex gap-3">
-              <MarkO className="text-brand mt-1.5 size-3.5 shrink-0" />
-              Konsultasi lewat telepon, video call, atau tatap muka
-            </li>
-            <li className="flex gap-3">
-              <MarkO className="text-brand mt-1.5 size-3.5 shrink-0" />
-              Data Anda hanya dipakai untuk menghubungi Anda
-            </li>
+          <h2>Cerita dulu, gratis.</h2>
+          <ul>
+            {nextSteps.map((step) => (
+              <li key={step}>
+                <CloverIcon />
+                {step}
+              </li>
+            ))}
           </ul>
-          <div className="text-brand mt-9 flex flex-wrap gap-x-8 gap-y-3 font-semibold">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:underline"
-            >
-              Chat WhatsApp <span aria-hidden="true">→</span>
-            </a>
-            <a href={`mailto:${contactEmail}`} className="hover:underline">
-              Kirim email <span aria-hidden="true">→</span>
-            </a>
-          </div>
+          <a
+            className="contact-whatsapp"
+            href={buildWhatsAppUrl(
+              whatsappNumber,
+              "Halo Fourease, saya ingin konsultasi.",
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Lebih suka chat WhatsApp?
+          </a>
         </div>
-
         <ContactForm />
       </div>
     </section>

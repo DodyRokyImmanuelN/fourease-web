@@ -15,7 +15,7 @@ export const LEGAL_PAGES = {
   "syarat-ketentuan": {
     title: "Syarat & Ketentuan",
     seed: syaratKetentuan,
-    seedDate: new Date("2026-12-19T00:00:00+07:00"),
+    seedDate: new Date("2026-12-24T00:00:00+07:00"),
   },
 } as const;
 
