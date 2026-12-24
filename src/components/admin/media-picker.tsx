@@ -50,11 +50,21 @@ export function MediaPicker({
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
-    const closeOnBackdrop = (event: MouseEvent) => {
-      if (event.target === element) element.close();
+    // Tutup hanya kalau tekanan dimulai dan berakhir di luar jendela, supaya
+    // memblok teks sampai keluar jendela tidak ikut menutupnya.
+    let startedOutside = false;
+    const onDown = (event: PointerEvent) => {
+      startedOutside = event.target === element;
     };
-    element.addEventListener("click", closeOnBackdrop);
-    return () => element.removeEventListener("click", closeOnBackdrop);
+    const onClick = (event: MouseEvent) => {
+      if (startedOutside && event.target === element) element.close();
+    };
+    element.addEventListener("pointerdown", onDown);
+    element.addEventListener("click", onClick);
+    return () => {
+      element.removeEventListener("pointerdown", onDown);
+      element.removeEventListener("click", onClick);
+    };
   }, []);
 
   return (

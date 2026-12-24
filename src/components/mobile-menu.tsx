@@ -1,24 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type NavLink = { href: string; label: string };
 
 export function MobileMenu({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
     }
+    // Menekan logo atau bagian lain di header juga menutup menu.
+    function closeOnOutside(event: PointerEvent) {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    }
     window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    document.addEventListener("pointerdown", closeOnOutside);
+    return () => {
+      window.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("pointerdown", closeOnOutside);
+    };
   }, [open]);
 
   return (
-    <div className="lg:hidden">
+    <div ref={root} className="lg:hidden">
       <button
         type="button"
         aria-expanded={open}
@@ -43,6 +52,16 @@ export function MobileMenu({ links }: { links: NavLink[] }) {
           )}
         </svg>
       </button>
+
+      {/* Lapisan di belakang menu: sekali tekan hanya menutup menu, tanpa ikut
+          menekan tautan atau tombol yang ada di bawahnya. */}
+      {open && (
+        <div
+          aria-hidden="true"
+          onClick={() => setOpen(false)}
+          className="fixed inset-x-0 top-18 bottom-0 bg-black/30"
+        />
+      )}
 
       {open && (
         <nav
