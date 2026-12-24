@@ -18,7 +18,7 @@ export function ConfirmButton({
       onClick={(event) => {
         if (!window.confirm(message)) event.preventDefault();
       }}
-      className="rounded-lg border border-red-200 bg-white px-4 py-2 font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
+      className="button danger"
     >
       {pending ? "Memproses..." : children}
     </button>

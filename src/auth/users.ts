@@ -107,6 +107,28 @@ export async function createUserByAdmin(
   return { id, password };
 }
 
+/** Ganti nama sendiri. Nama ini juga tampil sebagai penulis artikel. */
+export async function updateOwnName(
+  db: Db,
+  input: { name: string; actor: Actor },
+): Promise<string> {
+  const name = input.name.replace(/\s+/g, " ").trim();
+  if (name.length < 2 || name.length > 100)
+    throw new AdminInputError("Nama harus 2 sampai 100 huruf.");
+  await db
+    .updateTable("admin_users")
+    .set({ name })
+    .where("id", "=", input.actor.userId)
+    .execute();
+  await audit(db, {
+    userId: input.actor.userId,
+    action: "user.renamed",
+    target: name,
+    ip: input.actor.ip ?? null,
+  });
+  return name;
+}
+
 export async function updateUserRole(
   db: Db,
   input: { id: string; role: AdminRole; actor: Actor },
@@ -229,7 +251,19 @@ export type AuditEntry = {
   userEmail: string | null;
 };
 
-export async function listAuditLog(db: Db, limit = 200): Promise<AuditEntry[]> {
+export async function countAuditLog(db: Db): Promise<number> {
+  const row = await db
+    .selectFrom("audit_log")
+    .select((eb) => eb.fn.countAll<string>().as("n"))
+    .executeTakeFirstOrThrow();
+  return Number(row.n);
+}
+
+export async function listAuditLog(
+  db: Db,
+  limit = 200,
+  offset = 0,
+): Promise<AuditEntry[]> {
   const rows = await db
     .selectFrom("audit_log as l")
     .leftJoin("admin_users as u", "u.id", "l.user_id")
@@ -245,6 +279,7 @@ export async function listAuditLog(db: Db, limit = 200): Promise<AuditEntry[]> {
     ])
     .orderBy("l.id", "desc")
     .limit(limit)
+    .offset(offset)
     .execute();
   return rows.map((row) => ({
     id: row.id,

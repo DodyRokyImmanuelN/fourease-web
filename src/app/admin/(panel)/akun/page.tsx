@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { remainingRecoveryCodes } from "@/auth/service";
+import { PageTitle } from "@/components/admin/page-title";
 import { requireSession } from "@/server/auth/session";
 import { getDb } from "@/server/db";
-import { ChangePasswordForm, RevokeOthersForm } from "./forms";
+import { ChangePasswordForm, NameForm, RevokeOthersForm } from "./forms";
 
 export const metadata: Metadata = { title: "Akun saya" };
 
@@ -17,8 +18,8 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-line rounded-2xl border bg-white p-6 sm:p-7">
-      <h2 className="text-[18px] font-bold">{title}</h2>
+    <section className="border-line border-t pt-8">
+      <h2 className="text-[22px] font-bold">{title}</h2>
       {description ? (
         <p className="text-muted mt-1 text-[14px]">{description}</p>
       ) : null}
@@ -34,14 +35,16 @@ export default async function AccountPage({
   await searchParams;
   const codesLeft = await remainingRecoveryCodes(getDb(), user.id);
   return (
-    <div className="max-w-[640px] space-y-6">
-      <div>
-        <h1 className="text-[28px] font-bold tracking-[-0.02em]">Akun saya</h1>
-        <p className="text-muted mt-1">
-          {user.name} · {user.email} ·{" "}
-          {user.role === "admin" ? "Admin" : "Editor"}
-        </p>
-      </div>
+    <div className="max-w-[640px] space-y-10">
+      <PageTitle
+        title="Akun saya"
+        back={
+          user.mustChangePassword
+            ? undefined
+            : { href: "/admin/lainnya", label: "Lainnya" }
+        }
+        description={`${user.email} · ${user.role === "admin" ? "Admin" : "Editor"}`}
+      />
 
       {user.mustChangePassword ? (
         <div className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-900">
@@ -53,6 +56,15 @@ export default async function AccountPage({
         </div>
       ) : null}
 
+      {user.mustChangePassword ? null : (
+        <Section
+          title="Nama"
+          description="Tampil di admin, log aktivitas, dan sebagai penulis artikel."
+        >
+          <NameForm name={user.name} />
+        </Section>
+      )}
+
       <Section title="Ganti password">
         <ChangePasswordForm email={user.email} />
       </Section>
@@ -63,10 +75,7 @@ export default async function AccountPage({
             title="Kode cadangan 2FA"
             description={`Sisa ${codesLeft} dari 10 kode. Buat ulang kalau sudah sedikit atau kalau kodenya mungkin dilihat orang lain.`}
           >
-            <Link
-              href="/admin/kode-cadangan"
-              className="border-line hover:bg-sage inline-block rounded-lg border bg-white px-5 py-3 font-semibold"
-            >
+            <Link href="/admin/kode-cadangan" className="button secondary">
               Kelola kode cadangan
             </Link>
           </Section>

@@ -21,15 +21,13 @@ export default async function PagesAdminPage() {
   return (
     <div className="space-y-8">
       <PageTitle
-        title="Halaman"
-        description="Setiap penyimpanan menjadi versi baru. Versi lama tetap tersimpan dan tidak bisa diubah, sebagai bukti isi yang berlaku pada tanggal tertentu."
+        title="Halaman legal"
+        back={{ href: "/admin/lainnya", label: "Lainnya" }}
+        description="Setiap perubahan tersimpan sebagai versi baru. Versi lama tetap ada."
       />
       <ul className="grid gap-4 sm:grid-cols-2">
         {pages.map((page) => (
-          <li
-            key={page.slug}
-            className="border-line rounded-2xl border bg-white p-6"
-          >
+          <li key={page.slug} className="border-line border-t pt-5">
             <p className="text-[18px] font-bold">{page.title}</p>
             <p className="text-muted mt-1 text-[14px]">
               Terakhir diperbarui{" "}

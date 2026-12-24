@@ -28,10 +28,7 @@ export function CreateUserForm() {
     {},
   );
   return (
-    <form
-      action={action}
-      className="border-line space-y-4 rounded-2xl border bg-white p-6"
-    >
+    <form action={action} className="border-line space-y-4 border-t pt-7">
       <h2 className="text-[17px] font-bold">Buat akun</h2>
       {state.error ? <Alert>{state.error}</Alert> : null}
       {state.success ? (
@@ -81,7 +78,7 @@ export function UserCard({ user, self }: { user: UserRow; self: boolean }) {
   const button =
     "border-line hover:bg-sage rounded-lg border bg-white px-3 py-1.5 text-[13px] font-semibold";
   return (
-    <li className="border-line rounded-2xl border bg-white p-5">
+    <li className="border-line border-t pt-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-bold">

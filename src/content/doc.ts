@@ -248,6 +248,30 @@ export function isEmptyDoc(doc: Doc): boolean {
   );
 }
 
+/** Buang paragraf kosong di akhir, yang selalu ditambahkan editor. */
+export function trimDoc(doc: Doc): Doc {
+  const content = [...doc.content];
+  for (;;) {
+    const last = content.at(-1);
+    if (last?.type !== "paragraph" || last.content) break;
+    content.pop();
+  }
+  return { type: "doc", content };
+}
+
+/** Ringkasan otomatis: kalimat awal tulisan, dipotong di batas kata. */
+export function excerptFrom(doc: Doc, max = 160): string {
+  const text = doc.content
+    .filter((node) => node.type === "paragraph")
+    .map(blockText)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max / 2)).replace(/[\s,.;:]+$/, "")}…`;
+}
+
 /** Perkiraan waktu baca, 200 kata per menit, minimal 1 menit. */
 export function readingMinutes(doc: Doc): number {
   const words = plainText(doc).split(/\s+/).filter(Boolean).length;

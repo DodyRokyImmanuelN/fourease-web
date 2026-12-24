@@ -50,6 +50,7 @@ export const FALLBACK_PROJECTS: PublicProject[] = SEED_PROJECTS.map((seed) => ({
   solution: "",
   features: seed.features,
   featured: true,
+  onHome: false,
   cover: {
     url: `/portofolio/${seed.image.file}`,
     alt: seed.image.alt,

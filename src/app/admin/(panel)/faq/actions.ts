@@ -1,62 +1,59 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { revalidatePath } from "next/cache";
 import { ContentInputError } from "@/content/common";
-import { deleteFaq, moveFaq, saveFaq } from "@/content/faqs";
-import { TAGS } from "@/server/public-content";
-import { requestInfo, requireSession } from "@/server/auth/session";
+import { deleteFaq, reorderFaqs, saveFaq } from "@/content/faqs";
+import { currentSession, requestInfo } from "@/server/auth/session";
 import { getDb } from "@/server/db";
+import { TAGS } from "@/server/public-content";
 
-export type FaqFormState = { error?: string; success?: string };
+export type FaqResult = { ok: true; id: string } | { ok: false; error: string };
 
-function text(formData: FormData, name: string): string {
-  const value = formData.get(name);
-  return typeof value === "string" ? value.slice(0, 3000) : "";
-}
-
-export async function saveFaqAction(
-  _prev: FaqFormState,
-  formData: FormData,
-): Promise<FaqFormState> {
-  const session = await requireSession();
-  const id = text(formData, "id") || undefined;
+async function run(
+  task: (actor: { userId: string; ip: string | null }) => Promise<string>,
+): Promise<FaqResult> {
+  const session = await currentSession();
+  if (!session || session.user.mustChangePassword)
+    return { ok: false, error: "Sesi habis. Login lagi di tab baru." };
   try {
-    await saveFaq(getDb(), {
-      id,
-      question: text(formData, "question"),
-      answer: text(formData, "answer"),
-      published: formData.get("published") === "on",
-      userId: session.user.id,
-      ip: (await requestInfo()).ip,
-    });
+    const { ip } = await requestInfo();
+    const id = await task({ userId: session.user.id, ip });
+    updateTag(TAGS.faqs);
+    return { ok: true, id };
   } catch (error) {
-    if (error instanceof ContentInputError) return { error: error.message };
+    if (error instanceof ContentInputError)
+      return { ok: false, error: error.message };
     throw error;
   }
-  updateTag(TAGS.faqs);
-  revalidatePath("/admin/faq");
-  return { success: id ? "Tersimpan" : "FAQ ditambahkan" };
 }
 
-export async function deleteFaqAction(formData: FormData): Promise<void> {
-  const session = await requireSession();
-  await deleteFaq(getDb(), {
-    id: text(formData, "id"),
-    userId: session.user.id,
-    ip: (await requestInfo()).ip,
-  });
-  updateTag(TAGS.faqs);
-  revalidatePath("/admin/faq");
+export async function saveFaqAction(input: {
+  id?: string;
+  question: string;
+  answer: string;
+  published: boolean;
+}): Promise<FaqResult> {
+  return run((actor) =>
+    saveFaq(getDb(), {
+      id: typeof input.id === "string" ? input.id : undefined,
+      question: String(input.question),
+      answer: String(input.answer),
+      published: input.published === true,
+      ...actor,
+    }),
+  );
 }
 
-export async function moveFaqAction(formData: FormData): Promise<void> {
-  const session = await requireSession();
-  await moveFaq(getDb(), {
-    id: text(formData, "id"),
-    direction: text(formData, "direction") === "up" ? -1 : 1,
-    userId: session.user.id,
+export async function deleteFaqAction(id: string): Promise<FaqResult> {
+  return run(async (actor) => {
+    await deleteFaq(getDb(), { id: String(id), ...actor });
+    return id;
   });
-  updateTag(TAGS.faqs);
-  revalidatePath("/admin/faq");
+}
+
+export async function reorderFaqsAction(ids: string[]): Promise<FaqResult> {
+  return run(async () => {
+    await reorderFaqs(getDb(), Array.isArray(ids) ? ids.map(String) : []);
+    return "";
+  });
 }

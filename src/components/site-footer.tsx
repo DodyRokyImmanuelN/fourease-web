@@ -48,7 +48,7 @@ export async function SiteFooter() {
             <Logo tone="light" className="h-7 w-auto" />
             <p className="mt-4 leading-relaxed">
               Software house yang membuat website, aplikasi, dan sistem internal
-              untuk UMKM dan usaha menengah.
+              untuk UMKM dan perusahaan.
             </p>
           </div>
 

@@ -14,7 +14,8 @@ export default async function UsersPage() {
     <div className="max-w-[860px] space-y-8">
       <PageTitle
         title="Pengguna"
-        description="Tidak ada halaman daftar: akun hanya bisa dibuat di sini oleh admin."
+        back={{ href: "/admin/lainnya", label: "Lainnya" }}
+        description="Daftar pengguna dan hak akses."
       />
       <CreateUserForm />
       <ul className="space-y-4">

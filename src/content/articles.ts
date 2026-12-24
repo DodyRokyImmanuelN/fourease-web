@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 import { audit } from "@/auth/service";
 import type { Db } from "@/db/create-db";
 import type { PublishStatus } from "@/db/schema";
@@ -11,11 +12,27 @@ import {
   withUniqueSlug,
   type PublicImage,
 } from "./common";
+import { slugify } from "./constants";
 import {
+  freeSlug,
+  likePattern,
+  lockRevision,
+  paging,
+  reader,
+  temporarySlug,
+  updateDraft,
+  type Actor,
+  type AdminList,
+  type ListOptions,
+  type SavedDraft,
+} from "./drafts";
+import {
+  excerptFrom,
   isEmptyDoc,
   mediaFilesIn,
   readingMinutes,
   sanitizeDoc,
+  trimDoc,
   type Doc,
 } from "./doc";
 
@@ -26,18 +43,6 @@ export type ArticleInput = {
   content: Doc;
   coverMediaId: string;
   status: string;
-};
-
-export type AdminArticle = {
-  id: string;
-  slug: string;
-  title: string;
-  excerpt: string;
-  content: Doc;
-  coverMediaId: string | null;
-  status: PublishStatus;
-  publishedAt: Date | null;
-  updatedAt: Date;
 };
 
 export type PublicArticleCard = {
@@ -150,63 +155,225 @@ export async function saveArticle(
   });
 }
 
-export async function deleteArticle(
-  db: Db,
-  input: { id: string; userId: string; ip?: string | null },
-): Promise<boolean> {
-  const row = await db
-    .deleteFrom("articles")
-    .where("id", "=", input.id)
-    .returning("slug")
-    .executeTakeFirst();
-  if (!row) return false;
-  await audit(db, {
-    userId: input.userId,
-    action: "article.deleted",
-    target: row.slug,
-    ip: input.ip ?? null,
-  });
-  return true;
+/** Isi yang disunting di admin. Boleh belum lengkap. */
+export type ArticleDraft = {
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: Doc;
+  coverMediaId: string | null;
+};
+
+export type ArticleEditorData = {
+  id: string;
+  revision: number;
+  live: boolean;
+  changed: boolean;
+  /** Alamat versi yang tayang, untuk tautan "Lihat di website". */
+  liveSlug: string | null;
+  draft: ArticleDraft;
+};
+
+export function cleanArticleDraft(raw: unknown): ArticleDraft {
+  const read = reader(raw);
+  let content: Doc;
+  try {
+    content = trimDoc(sanitizeDoc(read.raw.content));
+  } catch (error) {
+    throw new ContentInputError(
+      error instanceof Error ? error.message : "Isi tulisan tidak valid.",
+    );
+  }
+  return {
+    title: read.text("title", 160),
+    slug: slugify(read.text("slug", 200)),
+    excerpt: read.text("excerpt", 300),
+    content,
+    coverMediaId: read.id("coverMediaId"),
+  };
 }
 
-export async function listArticlesAdmin(db: Db) {
-  return db
-    .selectFrom("articles as a")
-    .leftJoin("admin_users as u", "u.id", "a.author_id")
-    .select([
-      "a.id",
-      "a.slug",
-      "a.title",
-      "a.status",
-      "a.published_at",
-      "a.updated_at",
-      "u.name as author_name",
-    ])
-    .orderBy("a.updated_at", "desc")
-    .execute();
+type EditorRow = {
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: unknown;
+  cover_media_id: string | null;
+};
+
+const liveArticle = (row: EditorRow): ArticleDraft => ({
+  title: row.title,
+  slug: row.slug,
+  excerpt: row.excerpt,
+  content: trimDoc(sanitizeDoc(row.content)),
+  coverMediaId: row.cover_media_id,
+});
+
+export function missingInArticle(draft: ArticleDraft): string[] {
+  return [
+    draft.title.trim() ? null : "judul",
+    draft.coverMediaId ? null : "foto sampul",
+    isEmptyDoc(draft.content) ? "isi tulisan" : null,
+  ].filter((item) => item !== null);
 }
 
-export async function getArticleAdmin(
+export async function getArticleEditor(
   db: Db,
   id: string,
-): Promise<AdminArticle | null> {
+): Promise<ArticleEditorData | null> {
   if (!isUuid(id)) return null;
   const row = await db
     .selectFrom("articles")
     .selectAll()
     .where("id", "=", id)
+    .where("trash", "is", null)
     .executeTakeFirst();
   if (!row) return null;
+  const live = row.status === "published";
   return {
     id: row.id,
-    slug: row.slug,
-    title: row.title,
-    excerpt: row.excerpt,
-    content: sanitizeDoc(row.content),
-    coverMediaId: row.cover_media_id,
-    status: row.status,
-    publishedAt: row.published_at,
-    updatedAt: row.updated_at,
+    revision: row.revision,
+    live,
+    changed: live && row.draft !== null,
+    liveSlug: live ? row.slug : null,
+    draft: row.draft ? cleanArticleDraft(row.draft) : liveArticle(row),
+  };
+}
+
+export async function saveArticleDraft(
+  db: Db,
+  input: { id?: string; revision: number; draft: unknown; actor: Actor },
+): Promise<SavedDraft> {
+  const draft = cleanArticleDraft(input.draft);
+  if (!input.id) {
+    const row = await db
+      .insertInto("articles")
+      .values({
+        slug: temporarySlug(),
+        title: draft.title.trim() || "Belum ada judul",
+        draft: JSON.stringify(draft),
+        author_id: input.actor.userId,
+      })
+      .returning(["id", "revision", "slug"])
+      .executeTakeFirstOrThrow();
+    await audit(db, {
+      userId: input.actor.userId,
+      action: "article.created",
+      target: draft.title || row.slug,
+      ip: input.actor.ip ?? null,
+    });
+    return { id: row.id, revision: row.revision, changed: true };
+  }
+  const current = await getArticleRow(db, input.id);
+  return updateDraft(db, "articles", {
+    id: input.id,
+    revision: input.revision,
+    draft,
+    live: current?.status === "published" ? liveArticle(current) : null,
+  });
+}
+
+async function getArticleRow(db: Db, id: string) {
+  if (!isUuid(id)) return undefined;
+  return db
+    .selectFrom("articles")
+    .selectAll()
+    .where("id", "=", id)
+    .executeTakeFirst();
+}
+
+/** Terbitkan isi draft. Alamat dan ringkasan yang kosong diisi otomatis. */
+export async function publishArticle(
+  db: Db,
+  input: { id: string; revision: number; actor: Actor },
+): Promise<string> {
+  return db.transaction().execute(async (trx) => {
+    await lockRevision(trx, "articles", input);
+    const data = await getArticleEditor(trx, input.id);
+    if (!data) throw new ContentInputError("Artikel tidak ditemukan.");
+    const { draft } = data;
+    const missing = missingInArticle(draft);
+    if (missing.length > 0)
+      throw new ContentInputError(`Belum lengkap: ${missing.join(", ")}.`);
+    const slug =
+      draft.slug && !draft.slug.startsWith("draf-")
+        ? draft.slug
+        : await freeSlug(trx, "articles", slugify(draft.title), input.id);
+    await saveArticle(trx, {
+      id: input.id,
+      userId: input.actor.userId,
+      ip: input.actor.ip,
+      data: {
+        ...draft,
+        slug,
+        excerpt:
+          draft.excerpt.trim() || excerptFrom(draft.content) || draft.title,
+        coverMediaId: draft.coverMediaId ?? "",
+        status: "published",
+      },
+    });
+    await trx
+      .updateTable("articles")
+      .set({
+        draft: null,
+        revision: input.revision + 1,
+        live_updated_at: new Date(),
+      })
+      .where("id", "=", input.id)
+      .execute();
+    return slug;
+  });
+}
+
+export async function listArticlesAdmin(
+  db: Db,
+  options: ListOptions,
+): Promise<AdminList> {
+  const title = sql<string>`coalesce(a.draft->>'title', a.title)`;
+  let base = db.selectFrom("articles as a").where("a.trash", "is", null);
+  if (options.status === "terbit")
+    base = base.where("a.status", "=", "published");
+  if (options.status === "draf")
+    base = base.where((eb) =>
+      eb.or([eb("a.status", "=", "draft"), eb("a.draft", "is not", null)]),
+    );
+  if (options.query?.trim())
+    base = base.where(title, "ilike", likePattern(options.query));
+  const count = await base
+    .select((eb) => eb.fn.countAll<string>().as("n"))
+    .executeTakeFirstOrThrow();
+  const { offset, ...info } = paging(Number(count.n), options);
+  const rows = await base
+    .leftJoin("media as m", (join) =>
+      join.on(
+        sql<boolean>`m.id = CASE WHEN a.draft IS NULL THEN a.cover_media_id
+          ELSE (a.draft->>'coverMediaId')::uuid END`,
+      ),
+    )
+    .selectAll("a")
+    .select("m.file_name")
+    .orderBy(sql`coalesce(a.published_at, a.updated_at)`, "desc")
+    .orderBy("a.id", "desc")
+    .limit(options.perPage)
+    .offset(offset)
+    .execute();
+  return {
+    ...info,
+    items: rows.map((row) => {
+      const live = row.status === "published";
+      const draft = row.draft ? cleanArticleDraft(row.draft) : liveArticle(row);
+      return {
+        id: row.id,
+        title: draft.title,
+        slug: row.slug,
+        live,
+        changed: live && row.draft !== null,
+        missing: missingInArticle(draft),
+        cover: row.file_name ? `/media/${row.file_name}` : null,
+        updatedAt: row.updated_at,
+        publishedAt: live ? row.published_at : null,
+      };
+    }),
   };
 }
 
@@ -221,7 +388,7 @@ function publicQuery(db: Db) {
       "a.excerpt",
       "a.content",
       "a.published_at",
-      "a.updated_at",
+      sql<Date>`coalesce(a.live_updated_at, a.updated_at)`.as("updated_at"),
       "m.file_name",
       "m.alt",
       "m.width",

@@ -3,12 +3,34 @@
 import { useActionState } from "react";
 import { Alert, Field, SubmitButton } from "@/components/admin/ui";
 import {
+  changeNameAction,
   changePasswordAction,
   revokeOthersAction,
   type ActionState,
 } from "../actions";
 
 const initial: ActionState = {};
+
+export function NameForm({ name }: { name: string }) {
+  const [state, action] = useActionState(changeNameAction, initial);
+  return (
+    <form action={action} className="space-y-4">
+      {state.error ? <Alert>{state.error}</Alert> : null}
+      {state.success ? <Alert tone="success">{state.success}</Alert> : null}
+      <Field
+        label="Nama"
+        name="name"
+        key={name}
+        defaultValue={name}
+        autoComplete="name"
+        minLength={2}
+        maxLength={100}
+        required
+      />
+      <SubmitButton pendingText="Menyimpan...">Simpan nama</SubmitButton>
+    </form>
+  );
+}
 
 export function ChangePasswordForm({ email }: { email: string }) {
   const [state, action] = useActionState(changePasswordAction, initial);
@@ -38,7 +60,7 @@ export function ChangePasswordForm({ email }: { email: string }) {
         type="password"
         autoComplete="new-password"
         minLength={12}
-        hint="Minimal 12 karakter. Paling mudah: beberapa kata acak, misalnya kuda-terbang-di-siak."
+        hint="Minimal 12 karakter. Paling mudah: beberapa kata acak, misalnya kuda-terbang-di-awan."
         required
       />
       <Field

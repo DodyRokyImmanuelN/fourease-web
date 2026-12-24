@@ -26,17 +26,17 @@ export function MediaCard({ item }: { item: MediaCardData }) {
   );
   const [copied, setCopied] = useState(false);
   return (
-    <li className="border-line overflow-hidden rounded-xl border bg-white">
+    <li>
       <a href={item.url} target="_blank" rel="noreferrer">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={item.url}
           alt={item.alt}
           loading="lazy"
-          className="bg-sand aspect-[4/3] w-full object-cover"
+          className="bg-sage aspect-[4/3] w-full rounded-lg object-cover"
         />
       </a>
-      <div className="space-y-3 p-4 text-[13px]">
+      <div className="space-y-3 pt-3 text-[14px]">
         <div>
           <p className="truncate font-semibold" title={item.originalName}>
             {item.originalName}
@@ -49,7 +49,7 @@ export function MediaCard({ item }: { item: MediaCardData }) {
           <input type="hidden" name="id" value={item.id} />
           <label className="block">
             <span className="font-medium">
-              Teks alternatif{" "}
+              Keterangan{" "}
               {item.alt ? null : (
                 <span className="text-amber-700">(belum diisi)</span>
               )}
@@ -59,7 +59,7 @@ export function MediaCard({ item }: { item: MediaCardData }) {
               defaultValue={item.alt}
               rows={2}
               maxLength={300}
-              placeholder="Jelaskan isi gambar, misalnya: Layar kasir apotek dengan daftar obat"
+              placeholder="Gambar ini tentang apa?"
               className="border-line focus:border-brand mt-1 block w-full rounded-lg border px-2.5 py-1.5 outline-none"
             />
           </label>

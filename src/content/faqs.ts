@@ -108,23 +108,20 @@ export async function deleteFaq(
   return true;
 }
 
-/** Tukar urutan dengan FAQ di atas (-1) atau di bawahnya (+1). */
-export async function moveFaq(
-  db: Db,
-  input: { id: string; direction: -1 | 1; userId: string },
-): Promise<void> {
+/** Simpan urutan tampil sesuai daftar id. */
+export async function reorderFaqs(db: Db, ids: string[]): Promise<void> {
+  const wanted = [...new Set(ids.filter(isUuid))];
   await db.transaction().execute(async (trx) => {
-    const all = await listFaqs(trx);
-    const index = all.findIndex((faq) => faq.id === input.id);
-    const target = index + input.direction;
-    if (index === -1 || target < 0 || target >= all.length) return;
-    const order = [...all];
-    [order[index], order[target]] = [order[target]!, order[index]!];
-    for (const [position, faq] of order.entries()) {
+    const all = (await listFaqs(trx)).map((faq) => faq.id);
+    const order = [
+      ...wanted.filter((id) => all.includes(id)),
+      ...all.filter((id) => !wanted.includes(id)),
+    ];
+    for (const [index, id] of order.entries()) {
       await trx
         .updateTable("faqs")
-        .set({ position: position + 1 })
-        .where("id", "=", faq.id)
+        .set({ position: index + 1 })
+        .where("id", "=", id)
         .execute();
     }
   });

@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Contact } from "@/components/home/contact";
 import { Faq } from "@/components/home/faq";
-import { FeaturedProject } from "@/components/home/featured-project";
+import { ERP_SLUG, FeaturedProject } from "@/components/home/featured-project";
 import { Hero } from "@/components/home/hero";
 import { LatestArticles } from "@/components/home/latest-articles";
 import { Problems } from "@/components/home/problems";
@@ -22,7 +22,6 @@ export const metadata: Metadata = {
 };
 
 /** Proyek yang ditampilkan di beranda. Kalau tidak ada, tautannya ke daftar. */
-const FEATURED_SLUG = "erp-gudang-ekspor-impor";
 
 export default function Home() {
   const { whatsappNumber, contactEmail, instagramUrl } = getSiteConfig();
@@ -38,7 +37,7 @@ export default function Home() {
           logo: `${SITE_URL}/logo.png`,
           image: `${SITE_URL}/opengraph-image.png`,
           description:
-            "Software house yang membuat website, aplikasi, dan sistem internal untuk UMKM dan usaha menengah.",
+            "Software house yang membuat website, aplikasi, dan sistem internal untuk UMKM dan perusahaan.",
           email: contactEmail,
           telephone: `+${whatsappNumber}`,
           areaServed: "Indonesia",
@@ -49,7 +48,7 @@ export default function Home() {
       <SystemStrip />
       <SystemDemo />
       <Problems />
-      <Suspense fallback={<FeaturedProject href="/portofolio" />}>
+      <Suspense fallback={<FeaturedProject project={null} />}>
         <HomeProject />
       </Suspense>
       <Suspense fallback={null}>
@@ -69,12 +68,11 @@ export default function Home() {
 async function HomeProject() {
   await connection();
   const projects = await getProjects();
-  const exists = projects.some((project) => project.slug === FEATURED_SLUG);
-  return (
-    <FeaturedProject
-      href={exists ? `/portofolio/${FEATURED_SLUG}` : "/portofolio"}
-    />
-  );
+  const project =
+    projects.find((item) => item.onHome) ??
+    projects.find((item) => item.slug === ERP_SLUG) ??
+    projects[0];
+  return <FeaturedProject project={project ?? null} />;
 }
 
 async function HomeArticles() {

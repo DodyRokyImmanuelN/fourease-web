@@ -12,16 +12,11 @@ export function SubmitButton({
   variant?: "primary" | "secondary" | "danger";
 }) {
   const { pending } = useFormStatus();
-  const styles = {
-    primary: "bg-brand hover:bg-brand-dark text-white",
-    secondary: "border-line hover:bg-sage border bg-white text-ink",
-    danger: "border border-red-200 bg-white text-red-700 hover:bg-red-50",
-  }[variant];
   return (
     <button
       type="submit"
       disabled={pending}
-      className={`${styles} w-full rounded-lg px-5 py-3 font-semibold transition-colors disabled:cursor-wait disabled:opacity-60 sm:w-auto`}
+      className={`button ${variant === "primary" ? "" : variant} w-full sm:w-auto`}
     >
       {pending ? pendingText : children}
     </button>
@@ -39,10 +34,7 @@ export function Field({
   return (
     <label className="block">
       <span className="text-[14px] font-semibold">{label}</span>
-      <input
-        {...input}
-        className="border-line focus:border-brand focus:ring-brand/20 mt-1.5 block w-full rounded-lg border bg-white px-3.5 py-2.5 outline-none focus:ring-4"
-      />
+      <input {...input} className="input" />
       {hint ? (
         <span className="text-muted mt-1 block text-[13px]">{hint}</span>
       ) : null}

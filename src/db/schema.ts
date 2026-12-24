@@ -92,7 +92,15 @@ export interface MediaTable {
 export type PublishStatus = "draft" | "published";
 export type ProjectCategory = "website" | "aplikasi" | "sistem-internal";
 
-export interface ProjectsTable {
+/** Kolom simpan otomatis dan tempat sampah, sama untuk artikel dan portofolio. */
+interface DraftColumns {
+  draft: ColumnType<unknown, string | null | undefined, string | null>;
+  revision: Generated<number>;
+  trash: ColumnType<unknown, string | null | undefined, string | null>;
+  trashed_at: ColumnType<Date | null, Date | null | undefined, Date | null>;
+}
+
+export interface ProjectsTable extends DraftColumns {
   id: Generated<string>;
   slug: string;
   title: string;
@@ -107,6 +115,7 @@ export interface ProjectsTable {
   features: ColumnType<string[], string | undefined, string>;
   cover_media_id: string | null;
   featured: Generated<boolean>;
+  on_home: Generated<boolean>;
   sort_order: Generated<number>;
   status: Generated<PublishStatus>;
   published_at: Date | null;
@@ -122,7 +131,12 @@ export interface ProjectImagesTable {
   position: number;
 }
 
-export interface ArticlesTable {
+export interface ArticlesTable extends DraftColumns {
+  live_updated_at: ColumnType<
+    Date | null,
+    Date | null | undefined,
+    Date | null
+  >;
   id: Generated<string>;
   slug: string;
   title: string;
