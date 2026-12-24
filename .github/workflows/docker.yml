@@ -49,6 +49,7 @@ jobs:
             CONTACT_EMAIL=${{ vars.CONTACT_EMAIL || 'halo@example.com' }}
             NOTIFY_EMAILS=${{ vars.NOTIFY_EMAILS || 'tim@example.com' }}
             INSTAGRAM_URL=${{ vars.INSTAGRAM_URL || '' }}
+            META_PIXEL_ID=${{ vars.META_PIXEL_ID || '' }}
 
   deploy:
     needs: image

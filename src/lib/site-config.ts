@@ -35,6 +35,17 @@ const siteConfigSchema = z.object({
         })
         .optional(),
     ),
+  // Opsional. Kosong = Meta Pixel tidak aktif.
+  META_PIXEL_ID: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined)
+    .pipe(
+      z
+        .string()
+        .regex(/^\d{10,20}$/, "hanya angka, contoh 123456789012345")
+        .optional(),
+    ),
 });
 
 export type SiteConfig = {
@@ -42,6 +53,7 @@ export type SiteConfig = {
   contactEmail: string;
   notifyEmails: string[];
   instagramUrl?: string;
+  metaPixelId?: string;
 };
 
 export function parseSiteConfig(
@@ -61,5 +73,6 @@ export function parseSiteConfig(
     contactEmail: result.data.CONTACT_EMAIL,
     notifyEmails: result.data.NOTIFY_EMAILS,
     instagramUrl: result.data.INSTAGRAM_URL,
+    metaPixelId: result.data.META_PIXEL_ID,
   };
 }

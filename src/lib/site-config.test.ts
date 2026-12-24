@@ -14,6 +14,7 @@ describe("parseSiteConfig", () => {
       contactEmail: "halo@fourease.id",
       notifyEmails: ["a@fourease.id", "b@fourease.id"],
       instagramUrl: undefined,
+      metaPixelId: undefined,
     });
   });
 
@@ -39,6 +40,14 @@ describe("parseSiteConfig", () => {
         INSTAGRAM_URL: "http://instagram.com/fourease.id",
       }),
     ).toThrow("INSTAGRAM_URL");
+  });
+
+  it("membaca ID Meta Pixel, kosong berarti tidak aktif, dan menolak selain angka", () => {
+    const read = (META_PIXEL_ID: string) =>
+      parseSiteConfig({ ...validEnv, META_PIXEL_ID }).metaPixelId;
+    expect(read("123456789012345")).toBe("123456789012345");
+    expect(read("")).toBeUndefined();
+    expect(() => read("<script>")).toThrow("META_PIXEL_ID");
   });
 
   it("menolak nomor WhatsApp yang diawali 0", () => {
