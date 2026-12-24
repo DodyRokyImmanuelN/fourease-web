@@ -7,7 +7,8 @@ import {
   type PickerItem,
 } from "@/components/admin/media-picker";
 import { inputClass } from "@/components/admin/page-title";
-import { RichEditor } from "@/components/admin/rich-editor";
+import { RichEditorSplit } from "@/components/admin/rich-editor-split";
+import { SaveBar } from "@/components/admin/split-view";
 import { Alert, SubmitButton } from "@/components/admin/ui";
 import { slugify } from "@/content/constants";
 import type { AdminArticle } from "@/content/articles";
@@ -71,16 +72,12 @@ export function ArticleForm({
         </div>
       </label>
 
-      <div>
-        <span className="text-[14px] font-semibold">Isi tulisan</span>
-        <div className="mt-1.5">
-          <RichEditor
-            name="content"
-            initialContent={article?.content ?? EMPTY_DOC}
-            placeholder="Mulai menulis. Pakai tombol Subjudul untuk membagi tulisan menjadi beberapa bagian."
-          />
-        </div>
-      </div>
+      <RichEditorSplit
+        title={title}
+        cover={cover}
+        initialContent={article?.content ?? EMPTY_DOC}
+        placeholder="Mulai menulis. Pakai tombol Subjudul untuk membagi tulisan menjadi beberapa bagian."
+      />
 
       <label className="block">
         <span className="text-[14px] font-semibold">
@@ -114,7 +111,7 @@ export function ArticleForm({
         </div>
       </div>
 
-      <div className="border-line flex flex-wrap items-end gap-4 border-t pt-6">
+      <SaveBar>
         <label className="block">
           <span className="text-[14px] font-semibold">Status</span>
           <select
@@ -127,7 +124,7 @@ export function ArticleForm({
           </select>
         </label>
         <SubmitButton pendingText="Menyimpan...">Simpan</SubmitButton>
-      </div>
+      </SaveBar>
     </form>
   );
 }

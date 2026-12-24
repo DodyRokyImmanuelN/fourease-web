@@ -6,19 +6,27 @@ import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useState } from "react";
 import { MediaPicker } from "./media-picker";
+import { paneHeight } from "./split-view-layout";
 
 /**
  * Editor visual (Tiptap). Isinya dikirim lewat input tersembunyi sebagai JSON,
- * lalu disaring lagi di server sebelum disimpan.
+ * lalu disaring lagi di server sebelum disimpan. Tingginya tetap: yang di-scroll
+ * hanya tulisannya, jadi tombol format selalu terlihat.
  */
 export function RichEditor({
   name,
   initialContent,
   placeholder = "Mulai menulis...",
+  onChange,
+  onScroll,
 }: {
   name: string;
   initialContent: unknown;
   placeholder?: string;
+  /** Isi terbaru (belum disaring), untuk pratinjau. */
+  onChange?: (content: unknown) => void;
+  /** Dipanggil dengan kotak tulisan setiap kali di-scroll. */
+  onScroll?: (box: HTMLElement) => void;
 }) {
   const [json, setJson] = useState(() => JSON.stringify(initialContent));
   const editor = useEditor({
@@ -41,11 +49,14 @@ export function RichEditor({
     editorProps: {
       attributes: {
         class:
-          "rich-editor min-h-[360px] px-5 py-4 outline-none text-[16px] leading-[1.7]",
+          "rich-editor flex-1 px-5 py-4 outline-none text-[16px] leading-[1.7]",
       },
     },
-    onUpdate: ({ editor: current }) =>
-      setJson(JSON.stringify(current.getJSON())),
+    onUpdate: ({ editor: current }) => {
+      const content = current.getJSON();
+      setJson(JSON.stringify(content));
+      onChange?.(content);
+    },
   });
 
   const state = useEditorState({
@@ -91,12 +102,14 @@ export function RichEditor({
     `rounded-md px-2.5 py-1.5 text-[14px] font-semibold transition-colors disabled:opacity-40 ${active ? "bg-brand text-white" : "hover:bg-sage"}`;
 
   return (
-    <div className="border-line overflow-hidden rounded-xl border bg-white">
+    <div
+      className={`border-line flex flex-col overflow-hidden rounded-xl border bg-white ${paneHeight}`}
+    >
       <input type="hidden" name={name} value={json} />
       <div
         role="toolbar"
         aria-label="Format tulisan"
-        className="border-line bg-sand sticky top-0 z-10 flex flex-wrap items-center gap-1 border-b px-2 py-2"
+        className="border-line bg-sand flex shrink-0 flex-wrap items-center gap-1 border-b px-2 py-2"
       >
         <button
           type="button"
@@ -195,7 +208,12 @@ export function RichEditor({
           </button>
         </span>
       </div>
-      <EditorContent editor={editor} />
+      <div
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
+        onScroll={(event) => onScroll?.(event.currentTarget)}
+      >
+        <EditorContent editor={editor} className="flex flex-1 flex-col" />
+      </div>
     </div>
   );
 }

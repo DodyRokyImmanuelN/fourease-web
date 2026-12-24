@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { IMAGE_ACCEPT, uploadMedia } from "@/components/admin/upload-media";
 
 type Status = {
   name: string;
@@ -9,39 +10,6 @@ type Status = {
   state: "antre" | "mengunggah" | "selesai" | "gagal";
   error?: string;
 };
-
-function upload(
-  file: File,
-  onProgress: (percent: number) => void,
-): Promise<{ ok: boolean; error?: string }> {
-  return new Promise((resolve) => {
-    const body = new FormData();
-    body.append("file", file);
-    body.append("alt", "");
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/admin/media/unggah");
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable)
-        onProgress(Math.round((event.loaded / event.total) * 100));
-    };
-    xhr.onload = () => {
-      let error: string | undefined;
-      try {
-        error = (JSON.parse(xhr.responseText) as { error?: string }).error;
-      } catch {
-        error = undefined;
-      }
-      resolve(
-        xhr.status === 201
-          ? { ok: true }
-          : { ok: false, error: error ?? `Gagal (kode ${xhr.status}).` },
-      );
-    };
-    xhr.onerror = () =>
-      resolve({ ok: false, error: "Koneksi terputus. Coba lagi." });
-    xhr.send(body);
-  });
-}
 
 export function Uploader() {
   const router = useRouter();
@@ -63,7 +31,9 @@ export function Uploader() {
           ),
         );
       update({ state: "mengunggah" });
-      const result = await upload(file, (progress) => update({ progress }));
+      const result = await uploadMedia(file, "", (progress) =>
+        update({ progress }),
+      );
       update(
         result.ok
           ? { state: "selesai", progress: 100 }
@@ -86,7 +56,7 @@ export function Uploader() {
         <input
           ref={input}
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+          accept={IMAGE_ACCEPT}
           multiple
           disabled={busy}
           onChange={(event) => handle(event.target.files)}

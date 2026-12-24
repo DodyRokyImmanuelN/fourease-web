@@ -4,6 +4,7 @@ import { PageTitle, StatusBadge } from "@/components/admin/page-title";
 import { Alert } from "@/components/admin/ui";
 import { getProjectAdmin } from "@/content/projects";
 import { getMedia } from "@/media/service";
+import { wideClass } from "@/components/admin/split-view-layout";
 import { requireSession } from "@/server/auth/session";
 import { getDb } from "@/server/db";
 import { deleteProjectAction } from "../actions";
@@ -33,7 +34,7 @@ export default async function EditProjectPage({
   );
 
   return (
-    <div className="max-w-[820px] space-y-8">
+    <div className={`space-y-8 ${wideClass}`}>
       <PageTitle
         title={project.title}
         back={{ href: "/admin/portofolio", label: "Portofolio" }}
