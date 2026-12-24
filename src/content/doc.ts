@@ -202,6 +202,15 @@ export function sanitizeDoc(raw: unknown): Doc {
   return doc;
 }
 
+/**
+ * Isi dari editor sebagai objek biasa. Editor menyimpan atribut (alamat tautan,
+ * gambar, tingkat subjudul) di objek tanpa prototype, dan React membuang objek
+ * seperti itu saat mengirimnya ke server.
+ */
+export function toPlainDoc(json: unknown): Doc {
+  return JSON.parse(JSON.stringify(json)) as Doc;
+}
+
 /** Parse JSON dari formulir, lalu saring. JSON rusak menjadi dokumen kosong. */
 export function parseDoc(json: string): Doc {
   try {

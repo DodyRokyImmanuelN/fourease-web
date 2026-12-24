@@ -3,7 +3,13 @@
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useMemo, useState } from "react";
 import type { ArticleDraft, ArticleEditorData } from "@/content/articles";
-import { excerptFrom, isEmptyDoc, sanitizeDoc, type Doc } from "@/content/doc";
+import {
+  excerptFrom,
+  isEmptyDoc,
+  sanitizeDoc,
+  toPlainDoc,
+  type Doc,
+} from "@/content/doc";
 import { GrowText } from "../grow-text";
 import { Toolbar, editorExtensions } from "../toolbar";
 import { Cover, type Thumb } from "./cover";
@@ -30,6 +36,16 @@ const isBlank = (draft: ArticleDraft) =>
   !draft.excerpt.trim() &&
   !draft.coverMediaId &&
   isEmptyDoc(toDoc(draft.content));
+
+/** Judul yang ikut tersalin dibuang, karena sudah ada di kolom judul. */
+function withoutTitle(html: string): string {
+  const page = new DOMParser().parseFromString(html, "text/html");
+  const heading = page.querySelector("h1");
+  const title = document.querySelector<HTMLTextAreaElement>("#judul")?.value;
+  if (!heading || heading.textContent?.trim() !== title?.trim()) return html;
+  heading.remove();
+  return page.body.innerHTML;
+}
 
 function toDoc(content: unknown): Doc {
   try {
@@ -67,9 +83,10 @@ export function ArticleEditor({
         "aria-multiline": "true",
         "aria-label": "Isi tulisan",
       },
+      transformPastedHTML: withoutTitle,
     },
     onUpdate: ({ editor: current }) =>
-      update({ content: current.getJSON() as Doc }),
+      update({ content: toPlainDoc(current.getJSON()) }),
   });
 
   const doc = useMemo(() => toDoc(draft.content), [draft.content]);
