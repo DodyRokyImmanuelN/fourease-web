@@ -7,12 +7,7 @@ import {
   type PublicArticleCard,
 } from "@/content/articles";
 import { listPublishedFaqs } from "@/content/faqs";
-import {
-  LEGAL_PAGES,
-  SEED_DATE,
-  currentVersion,
-  type LegalSlug,
-} from "@/content/pages";
+import { LEGAL_PAGES, currentVersion, type LegalSlug } from "@/content/pages";
 import { listPublishedProjects, type PublicProject } from "@/content/projects";
 import faqSeed from "@/content/seed/faq.json";
 import { SEED_PROJECTS } from "@/content/seed/portfolio";
@@ -150,7 +145,7 @@ export async function getLegalPage(
   return {
     title: page.title,
     content: page.seed.doc as Doc,
-    updatedAt: SEED_DATE,
+    updatedAt: page.seedDate,
   };
 }
 

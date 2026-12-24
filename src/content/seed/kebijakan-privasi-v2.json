@@ -1,0 +1,302 @@
+{
+  "updatedLabel": "24 Desember 2026",
+  "doc": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Kebijakan ini menjelaskan bagaimana Fourease mengumpulkan, menggunakan, dan melindungi data Anda saat mengunjungi situs ini atau menghubungi kami. Ketentuan penggunaan situs dapat dibaca di "
+          },
+          {
+            "type": "text",
+            "text": "Syarat & Ketentuan",
+            "marks": [
+              {
+                "type": "link",
+                "attrs": {
+                  "href": "/syarat-ketentuan"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "1. Informasi yang Kami Kumpulkan"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Informasi yang Anda berikan, seperti nama, nama usaha, nomor WhatsApp, email, dan kebutuhan proyek"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Informasi kunjungan, seperti halaman yang dibuka, waktu akses, alamat IP, serta jenis perangkat dan browser"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "2. Penggunaan Informasi"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Informasi tersebut kami gunakan untuk:"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Menanggapi pertanyaan dan permintaan konsultasi"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Menyusun penawaran dan mengerjakan proyek"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Menjaga keamanan serta meningkatkan situs dan layanan"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Mengukur dan menayangkan iklan"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "3. Cookie"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Situs ini menggunakan cookie, termasuk Meta Pixel, untuk mengetahui hasil iklan kami di Facebook dan Instagram. Anda dapat menonaktifkan cookie melalui pengaturan browser."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "4. Berbagi Informasi"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Kami tidak menjual data Anda. Data hanya dibagikan kepada penyedia layanan yang membantu operasional kami, seperti server, email, penyimpanan cadangan di Google Drive, layanan AI, dan Meta, atau apabila diwajibkan oleh hukum. Sebagian penyedia dapat memproses data di luar Indonesia."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "5. Keamanan dan Penyimpanan"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Data kontak Anda dienkripsi dan hanya dapat diakses oleh tim yang memerlukannya. Data disimpan selama diperlukan untuk layanan. Data calon klien yang tidak berlanjut dianonimkan paling lambat 12 bulan setelah komunikasi terakhir."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "6. Hak Anda"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Anda dapat meminta salinan, perbaikan, atau penghapusan data Anda, serta menarik persetujuan yang pernah diberikan, dengan menghubungi kami."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "7. Perubahan Kebijakan"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Kebijakan ini dapat diperbarui sewaktu-waktu. Versi terbaru selalu tersedia di halaman ini."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "8. Hubungi Kami"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Untuk pertanyaan tentang kebijakan ini, silakan hubungi "
+          },
+          {
+            "type": "text",
+            "text": "foureaseid@gmail.com",
+            "marks": [
+              {
+                "type": "link",
+                "attrs": {
+                  "href": "mailto:foureaseid@gmail.com"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "."
+          }
+        ]
+      }
+    ]
+  }
+}
