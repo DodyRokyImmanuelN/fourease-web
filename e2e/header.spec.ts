@@ -40,3 +40,21 @@ test("menu HP tertutup saat menekan Escape", async ({ page }) => {
     "false",
   );
 });
+
+test("menu HP tertutup saat menekan di luar menu", async ({ page }) => {
+  await page.goto("/");
+  test.skip(
+    (page.viewportSize()?.width ?? 0) >= 768,
+    "menu HP hanya tampil di layar kecil",
+  );
+
+  const menu = page.getByRole("navigation", { name: "Menu" });
+  await page.getByRole("button", { name: "Buka menu" }).click();
+  await expect(menu).toBeVisible();
+
+  // Tekan tepat di bawah menu. Halaman tidak boleh berpindah.
+  const box = (await menu.boundingBox())!;
+  await page.mouse.click(box.width / 2, box.y + box.height + 20);
+  await expect(menu).toBeHidden();
+  await expect(page).toHaveURL(/\/$/);
+});
