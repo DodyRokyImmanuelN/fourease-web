@@ -50,7 +50,7 @@ export function EditorShell({
   state: SaveState;
   missing: Missing[];
   flush: () => Promise<boolean>;
-  saved: () => { id?: string; revision: number };
+  saved: () => { id?: string; revision: number; blank: boolean };
   /** Antar pengguna ke bagian yang belum diisi. */
   onJump: (id: string) => void;
   toolbar?: ReactNode;
@@ -90,13 +90,18 @@ export function EditorShell({
   }, []);
 
   async function leave() {
+    const ok = await flush();
     if (
-      (await flush()) ||
-      window.confirm(
+      !ok &&
+      !window.confirm(
         "Ketikan terakhir belum tersimpan. Tetap keluar dari halaman ini?",
       )
     )
-      router.push(list);
+      return;
+    // Draf yang sudah dikosongkan lagi tidak perlu tertinggal di daftar.
+    const { id, blank } = saved();
+    if (ok && id && blank && !live) await trashAction(kind, id).catch(() => {});
+    router.push(list);
   }
 
   function askPublish() {
@@ -326,7 +331,10 @@ export function EditorShell({
 
 /** Sorot sebentar bagian yang dituju, lalu taruh kursor di sana. */
 export function focusField(id: string) {
-  const element = document.getElementById(id);
+  // Halaman tulis sebelumnya bisa masih ada di dokumen, tapi tersembunyi.
+  const element = [
+    ...document.querySelectorAll<HTMLElement>(`[id="${id}"]`),
+  ].find((item) => item.checkVisibility());
   if (!element) return;
   element.scrollIntoView({ block: "center" });
   element.classList.add("hot");

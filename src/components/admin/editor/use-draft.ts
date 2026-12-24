@@ -30,6 +30,8 @@ type Box<T> = {
 export function useDraft<T extends object>(
   kind: ContentKind,
   initial: { id?: string; revision: number; changed: boolean; draft: T },
+  /** Belum ada isinya sama sekali. Tulisan baru yang kosong tidak disimpan. */
+  isBlank: (draft: T) => boolean,
 ) {
   const [draft, setDraft] = useState(initial.draft);
   const [changed, setChanged] = useState(initial.changed);
@@ -50,6 +52,11 @@ export function useDraft<T extends object>(
     if (b.running) await b.running;
     if (b.stopped) return false;
     if (!b.dirty) return true;
+    if (!b.id && isBlank(b.draft)) {
+      b.dirty = false;
+      setState({ kind: "idle" });
+      return true;
+    }
     const loop = async () => {
       while (b.dirty) {
         b.dirty = false;
@@ -93,7 +100,7 @@ export function useDraft<T extends object>(
     const ok = await b.running;
     b.running = null;
     return ok;
-  }, [kind]);
+  }, [kind, isBlank]);
 
   const update = useCallback(
     (patch: Partial<T>) => {
@@ -137,8 +144,12 @@ export function useDraft<T extends object>(
   }, [flush]);
 
   const saved = useCallback(
-    () => ({ id: box.current.id, revision: box.current.revision }),
-    [],
+    () => ({
+      id: box.current.id,
+      revision: box.current.revision,
+      blank: isBlank(box.current.draft),
+    }),
+    [isBlank],
   );
 
   return { draft, update, flush, changed, state, saved };

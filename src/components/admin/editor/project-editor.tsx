@@ -36,6 +36,20 @@ const NEW: Omit<ProjectEditorData, "id"> = {
   },
 };
 
+const isBlank = (draft: ProjectDraft) =>
+  !draft.coverMediaId &&
+  draft.galleryIds.length === 0 &&
+  [
+    draft.title,
+    draft.summary,
+    draft.industry,
+    draft.projectType,
+    draft.year,
+    draft.challenge,
+    draft.solution,
+    ...draft.features,
+  ].every((text) => !text.trim());
+
 export function ProjectEditor({
   project,
   cover: initialCover,
@@ -47,7 +61,7 @@ export function ProjectEditor({
 }) {
   const data: Omit<ProjectEditorData, "id"> & { id?: string } = project ?? NEW;
   const { draft, update, flush, changed, state, saved } =
-    useDraft<ProjectDraft>("portofolio", data);
+    useDraft<ProjectDraft>("portofolio", data, isBlank);
   const [cover, setCover] = useState(initialCover);
   const [gallery, setGallery] = useState(initialGallery);
   const [picking, setPicking] = useState(false);
@@ -197,7 +211,7 @@ export function ProjectEditor({
         onKeyDown={(event) => {
           if (event.key !== "Enter") return;
           event.preventDefault();
-          document.getElementById("kalimat")?.focus();
+          focusField("kalimat");
         }}
       />
       <GrowText
