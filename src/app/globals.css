@@ -61,8 +61,8 @@ html[data-scrolled="true"] .site-header {
   box-shadow: 0 8px 24px rgb(28 61 18 / 0.07);
 }
 
-/* Di beranda semua tombol mengarah ke formulir, jadi tombol melayang tidak perlu. */
-html:has(.beranda, .cookie-banner) .floating-whatsapp {
+/* Tombol WhatsApp baru muncul setelah kotak cookie dijawab. */
+html:has(.cookie-banner) .floating-whatsapp {
   display: none;
 }
 
