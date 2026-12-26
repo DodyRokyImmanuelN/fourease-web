@@ -17,24 +17,22 @@ test("tombol WhatsApp mengarah ke wa.me dengan pesan pembuka", async ({
   await expect(button).toHaveAttribute("target", "_blank");
 });
 
-test("di beranda tombol melayang tidak tampil, tautan WhatsApp ada di formulir", async ({
-  page,
-}) => {
+test("tautan WhatsApp di beranda ada di dekat formulir", async ({ page }) => {
   await page.goto("/");
-  await expect(
-    page.getByRole("link", {
-      name: "Chat WhatsApp dengan Fourease",
-      includeHidden: true,
-    }),
-  ).toBeHidden();
   await expect(
     page.locator("#kontak").getByRole("link", { name: /chat WhatsApp/ }),
   ).toHaveAttribute("href", /^https:\/\/wa\.me\/62\d+\?text=/);
 });
 
-test("tombol WhatsApp langsung tampil di halaman layanan", async ({ page }) => {
-  await page.goto("/layanan/sistem-internal");
-  await expect(
-    page.getByRole("link", { name: "Chat WhatsApp dengan Fourease" }),
-  ).toBeVisible();
-});
+for (const path of ["/", "/layanan/sistem-internal"]) {
+  test(`tombol WhatsApp melayang tampil di ${path}`, async ({ page }) => {
+    // Kotak cookie sudah dijawab, karena tombol baru tampil setelah itu.
+    await page.addInitScript(() =>
+      localStorage.setItem("fourease-cookie", "rejected"),
+    );
+    await page.goto(path);
+    await expect(
+      page.getByRole("link", { name: "Chat WhatsApp dengan Fourease" }),
+    ).toBeVisible();
+  });
+}
